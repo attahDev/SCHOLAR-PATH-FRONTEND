@@ -1,39 +1,46 @@
-# Scholar Path — frontend prototype
+# ScholarPath — frontend
 
-A single-file, dependency-free HTML prototype of the matching UI for a personalized
-scholarship/Master's-program discovery platform. Built to design and validate the matching logic
-— eligibility shown separately from five independent fit dimensions, field-level data verification,
-"why this matches you" / "why you don't qualify" evidence, alternative pathways, side-by-side
-comparison — before porting that logic to real backend code.
+React + Vite app for the ScholarPath education decision engine. Talks to
+[SCHOLAR-PATH-BACKEND](https://github.com/attahDev/SCHOLAR-PATH-BACKEND) over its HTTP API.
 
-**Backend repo:** https://github.com/attahDev/SCHOLAR-PATH-BACKEND — the matching engine here was
-ported there as tested TypeScript, along with auth, a catalog/admin layer, notifications, and an
-HTTP API. The backend's `test/decision.test.ts` encodes the same rules this prototype's
-`engine-fixtures.test.cjs` checks.
+## Run
 
-## Status: prototype, not wired to the backend
+```bash
+cp .env.example .env      # set VITE_API_URL to the backend URL
+npm install
+npm run dev               # http://localhost:5173
+npm run build             # static output in dist/ (Vercel: vercel.json handles SPA routing)
+```
 
-**Important:** `index.html` runs entirely in the browser against fictional sample data defined at
-the top of its script. It does **not** call the backend API — there isn't a single `fetch()` in it.
-Building real screens (login, onboarding, dashboard, opportunity detail) that call
-SCHOLAR-PATH-BACKEND's endpoints is the next body of work, not yet started.
+The backend must list this site's origin in `ALLOWED_ORIGINS` (e.g. `http://localhost:5173`).
+The privacy and terms pages read `VITE_COMPANY_NAME` and `VITE_CONTACT_EMAIL`; set both before inviting anyone. The app asks the API which features are switched on (`GET /features`) and hides the AI box, document upload, WhatsApp and Premium prompts when they are not. Deployment steps are in the backend repo, `docs/deploy.md`.
+To run the whole thing without Postgres, start the backend with `npm run dev` and set `VITE_API_URL=http://localhost:3000`.
 
-## Running it
+## Screens
 
-Open `index.html` directly in a browser — no build step, no dependencies.
+Sign in / register · 5-step onboarding · For you (matches with why/fit/cost) · Search ·
+Opportunity detail (eligibility, why this matches, why not, requirement check, readiness,
+alternative pathways, report a problem) · Saved · Compare · Applications tracker + readiness checklist ·
+GPA calculator with indicative conversion · Profile · Alerts + notification preferences ·
+Subscription / upgrade (Paystack checkout) · Forgot and reset password · Document upload on Profile ·
+Ask-about-this-opportunity advisor · Describe-what-you-want box in onboarding · Saved searches with alerts ·
+Admin (staging, publish, activate/archive, user reports, metrics, field-level verification)
 
-To check the embedded matching logic against 22 hand-labelled cases:
+## Principles the UI enforces
 
-    node engine-fixtures.test.cjs index.html
+- Eligibility and the five fit dimensions are shown separately; there is no single "match score",
+  and fit is never described as admission probability.
+- Conversions are labelled indicative unless an official/institution rule was used.
+- "Not provided" is shown instead of blanks; the compare view never ranks options.
+- Sponsored opportunities carry a visible label and the UI states sponsorship does not affect results.
 
-## What's deliberately demonstrated here
+## Not built yet
 
-- **Eligibility and fit are separate.** No single "match %" — an eligibility label
-  (Eligible / Potentially Eligible / Not Eligible / Unknown) plus five independent fit bands
-  (Academic, Financial, Funding, Language, Geographic).
-- **Unverified data can't reject anyone.** A requirement that looks unmet on unverified data shows
-  as "unknown", not a rejection.
-- **GPA scale conversion is always labelled indicative**, never claimed as an official equivalency,
-  and a result within 5% of a threshold on a converted scale is treated as uncertain rather than a
-  hard pass/fail.
-- **Comparison never declares a winner.**
+Google sign-in and WhatsApp delivery. Document upload and the advisor need the backend's storage and Gemini
+settings before they do anything; without them the UI shows a plain "isn't set up yet" message.
+
+The main flows have been driven in a real browser against the backend's dev server: sign up, onboarding,
+matches, opportunity detail, save and track, search and saved searches, compare, GPA calculator, profile,
+alerts, billing, password reset, admin metrics and verification.
+
+`prototype/` holds the original single-file prototype and its fixture test (`npm run test:prototype`).

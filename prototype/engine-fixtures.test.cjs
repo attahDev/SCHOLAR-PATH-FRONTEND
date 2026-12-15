@@ -1,7 +1,5 @@
-// Acceptance test: hand-labelled cases run against the prototype's actual engine.
-// Usage: node engine-fixtures.test.js [path-to-prototype.html]
 const fs = require("fs"), vm = require("vm");
-const file = process.argv[2] || "/mnt/user-data/outputs/pathfinder-prototype-v2.html";
+const file = process.argv[2] || require("path").join(__dirname, "index.html");
 let js = fs.readFileSync(file, "utf8").split("<script>")[1].split("</script>")[0];
 js = js.replace(/document\.addEventListener[\s\S]*$/, "") + ";globalThis.__x={ev,P,MY};";
 const ctx = { document: { getElementById: () => ({ addEventListener() {} }) }, scrollTo() {}, console };
@@ -9,7 +7,6 @@ vm.createContext(ctx); vm.runInContext(js, ctx);
 const { ev, P } = ctx.__x;
 const BASE_P = JSON.parse(JSON.stringify(P));
 const today = n => { const t = new Date(); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
-// Student baseline: Nigeria, 3.23/5.0 (64.6%), covers calculus/linear_algebra/programming/databases/statistics, budget 10k, IELTS none, English-taught degree
 const opp = (o) => ({ id: 0, name: "T", uni: "U", c: "Germany", f: "Data Science", tu: 2000, lv: 6000, fund: "none", amt: 0, min: 2.8, ms: 5, ielts: null, pre: [], dl: today(40), vs: { min: "v", fund: "v", dl: "v", ielts: "v", pre: "v", nat: "v" }, age: 3, host: "x", ...o });
 const V = (o, vs) => ({ ...o, vs: { ...o.vs, ...vs } });
 const cases = [
@@ -46,7 +43,6 @@ for (const [name, o, pOver, exp] of cases) {
   console.log((errs.length ? "FAIL " : "pass ") + name + (errs.length ? "\n      " + errs.join("\n      ") : ""));
   fail += errs.length ? 1 : 0;
 }
-// Ranking invariant: Not Eligible must never outrank Eligible
 Object.keys(P).forEach(k => delete P[k]); Object.assign(P, JSON.parse(JSON.stringify(BASE_P)));
 const a = ev(opp({ min: 3.5, f: "Data Science", fund: "full", amt: 20000 })), b = ev(opp({ f: "Agriculture", c: "Hungary" }));
 const rk = a.rank < b.rank; console.log((rk ? "pass" : "FAIL") + " R01 Not Eligible never outranks Eligible (" + a.el + " " + Math.round(a.rank) + " vs " + b.el + " " + Math.round(b.rank) + ")"); if (!rk) fail++;
