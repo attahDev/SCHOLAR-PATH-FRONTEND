@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReference, useGet } from "../hooks.js";
 import { get, post, put } from "../api.js";
@@ -12,36 +12,66 @@ import { useFeatures } from "../features.jsx";
 const STEPS = ["About you", "Education", "Goals", "Budget & funding", "English"];
 const STATUSES = ["high_school", "undergraduate", "final_year_undergraduate", "recent_graduate", "graduate", "masters_student", "phd_student", "working_professional", "researcher", "other"];
 const FUNDING = [["full_only", "Fully funded only"], ["full_pref", "Prefer fully funded"], ["partial_ok", "Partial funding is fine"], ["waiver_ok", "Tuition waiver is fine"], ["self", "Self-funded is fine"], ["no_preference", "No preference"]];
-const num = (v) => (v === "" || v == null ? undefined : Number(v));
-
-export default function Onboarding() {
-  const feat = useFeatures();
-  const ref = useReference();
-  const { refresh } = useAuth();
-  const nav = useNavigate();
-  const profile = useGet("/profile");
-  const [step, setStep] = useState(0);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({
+const BLANK = {
     fullName: "", citizenshipCountryId: "", residenceCountryId: "", city: "", whatsappNumber: "", status: "",
     institutionName: "", institutionCountryIso2: "NG", degreeLevel: "bachelor", degreeTitle: "", fieldSlug: "", endYear: "", gpa: "", scale: "5",
     targetDegreeLevel: "master", fields: [], countries: [], anywhere: false,
     maxAnnualTotalEur: "", maxTuitionEur: "", availableFundsEur: "", fundingPref: "no_preference",
     testType: "ielts", overall: "", englishMedium: false,
-  });
+  };
+const num = (v) => (v === "" || v == null ? undefined : Number(v));
+
+export default function Onboarding() {
+  const feat = useFeatures();
+  const ref = useReference();
+  const { me, refresh } = useAuth();
+  const hydrated = useRef(false);
+  const saved = useRef({ gpa: null, scale: null, lang: "" });
+  const [eduId, setEduId] = useState(null);
+  const key = me ? `sp-onboarding-${me.id}` : null;
+  const nav = useNavigate();
+  const profile = useGet("/profile");
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState(BLANK);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const toggle = (k, v) => setF({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] });
 
   useEffect(() => {
-    const p = profile.data?.profile; if (!p) return;
-    setF((cur) => ({ ...cur, fullName: cur.fullName || p.full_name || "", citizenshipCountryId: cur.citizenshipCountryId || p.citizenship_country_id || "",
-      residenceCountryId: cur.residenceCountryId || p.residence_country_id || "", city: cur.city || p.city || "", whatsappNumber: cur.whatsappNumber || p.whatsapp_number || "", status: cur.status || p.academic_status || "" }));
-  }, [profile.data]);
+    if (hydrated.current || !profile.data || !ref || !key) return;
+    hydrated.current = true;
+    const d = profile.data, p = d.profile, pr = d.preferences, edu = d.education?.[0], test = d.languageTests?.[0];
+    const iso = (id) => ref.countries.find((c) => c.id === id)?.iso2 ?? "";
+    const slug = (id) => ref.fields.find((x) => x.id === id)?.slug ?? "";
+    const n = (v) => (v == null ? "" : String(Number(v)));
+    const server = {
+      ...BLANK,
+      fullName: p?.full_name ?? "", citizenshipCountryId: p?.citizenship_country_id ?? "", residenceCountryId: p?.residence_country_id ?? "",
+      city: p?.city ?? "", whatsappNumber: p?.whatsapp_number ?? "", status: p?.academic_status ?? "",
+      ...(edu ? { institutionName: edu.institution_name, institutionCountryIso2: iso(edu.institution_country_id), degreeLevel: edu.degree_level, degreeTitle: edu.degree_title ?? "", fieldSlug: slug(edu.field_id), endYear: edu.end_year ?? "", gpa: n(edu.current_gpa), scale: edu.current_scale ? n(edu.current_scale) : "5" } : {}),
+      ...(pr ? { targetDegreeLevel: pr.target_degree_level ?? "master", anywhere: !!pr.anywhere, maxAnnualTotalEur: n(pr.max_annual_total_eur), maxTuitionEur: n(pr.max_tuition_eur), availableFundsEur: n(pr.available_funds_eur), fundingPref: pr.funding_pref ?? "no_preference" } : {}),
+      fields: (d.fields ?? []).map((x) => x.slug), countries: (d.locations ?? []).map((x) => x.iso2),
+      ...(test ? { testType: test.type, overall: n(test.overall) } : {}),
+    };
+    const at = p?.onboarding_step ?? 0;
+    const next = at >= 10 ? 0 : at >= 9 ? 4 : at >= 7 ? 3 : at >= 4 ? 2 : at >= 2 ? 1 : 0;
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(key)); } catch {}
+    setEduId(edu?.id ?? null);
+    saved.current = { gpa: edu?.current_gpa != null ? Number(edu.current_gpa) : null, scale: edu?.current_scale != null ? Number(edu.current_scale) : null, lang: test?.overall != null ? `${test.type}:${Number(test.overall)}` : "" };
+    setF(draft?.f ? { ...server, ...draft.f } : server);
+    setStep(Number.isInteger(draft?.step) ? draft.step : next);
+  }, [profile.data, ref, key]);
+
+  useEffect(() => {
+    if (!hydrated.current || !key) return;
+    try { localStorage.setItem(key, JSON.stringify({ f, step })); } catch {}
+  }, [f, step, key]);
 
   const run = async (fn, next) => {
     setBusy(true); setError(null);
-    try { await fn(); if (next === "done") { await put("/profile/step", { step: 10 }); await refresh(); nav("/"); } else setStep(next); }
+    try { await fn(); if (next === "done") { await put("/profile/step", { step: 10 }); try { localStorage.removeItem(key); } catch {} await refresh(); nav("/"); } else setStep(next); }
     catch (e) { setError(e); } finally { setBusy(false); }
   };
 
@@ -53,8 +83,14 @@ export default function Onboarding() {
     }, 1),
     () => run(async () => {
       if (f.institutionName) {
-        const { educationId } = await post("/profile/education", { institutionName: f.institutionName, institutionCountryIso2: f.institutionCountryIso2 || undefined, degreeLevel: f.degreeLevel, degreeTitle: f.degreeTitle || undefined, fieldSlug: f.fieldSlug || undefined, endYear: num(f.endYear) });
-        if (f.gpa) await post(`/profile/education/${educationId}/gpa`, { value: Number(f.gpa), scale: Number(f.scale), source: "entered" });
+        const b = { institutionName: f.institutionName, institutionCountryIso2: f.institutionCountryIso2 || undefined, degreeLevel: f.degreeLevel, degreeTitle: f.degreeTitle || undefined, fieldSlug: f.fieldSlug || undefined, endYear: num(f.endYear) };
+        let id = eduId;
+        if (id) await put(`/profile/education/${id}`, b);
+        else { id = (await post("/profile/education", b)).educationId; setEduId(id); }
+        if (f.gpa && (Number(f.gpa) !== saved.current.gpa || Number(f.scale) !== saved.current.scale)) {
+          await post(`/profile/education/${id}/gpa`, { value: Number(f.gpa), scale: Number(f.scale), source: "entered" });
+          saved.current.gpa = Number(f.gpa); saved.current.scale = Number(f.scale);
+        }
       }
       await put("/profile/step", { step: 4 });
     }, 2),
@@ -69,7 +105,8 @@ export default function Onboarding() {
       await put("/profile/step", { step: 9 });
     }, 4),
     () => run(async () => {
-      if (f.overall) await post("/profile/language", { type: f.testType, overall: Number(f.overall) });
+      const lang = f.overall ? `${f.testType}:${Number(f.overall)}` : "";
+      if (lang && lang !== saved.current.lang) { await post("/profile/language", { type: f.testType, overall: Number(f.overall) }); saved.current.lang = lang; }
       if (f.englishMedium) {
         const edu = (await get("/profile/education")).education;
         if (edu[0]) await put(`/profile/education/${edu[0].id}/english-medium`, { claimed: true });
