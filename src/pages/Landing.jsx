@@ -13,7 +13,6 @@ export default function Landing() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const left = feat.spots ? feat.spots.left : 0;
-  const max = feat.spots ? feat.spots.max : 0;
   const open = !feat.inviteOnly && left > 0;
   const full = !feat.inviteOnly && feat.spots && left <= 0;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -31,7 +30,7 @@ export default function Landing() {
         <p><span className="badge neutral">Private beta · Free while we test</span></p>
         <h1>Find the scholarships and programmes that actually fit you.</h1>
         <p>Tell us about your degree, grades and budget once. ScholarPath checks each opportunity against what you actually have, shows what you're missing, and never leaves you at a dead end.</p>
-        {open && <p><Link className="btn primary" to="/register">Create your free account</Link> <span className="muted">{left} of {max} places left</span></p>}
+        {open && <p><Link className="btn primary" to="/register">Create your free account</Link></p>}
       </section>
 
       <div className="points">
