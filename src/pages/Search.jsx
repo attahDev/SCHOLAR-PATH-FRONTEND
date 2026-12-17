@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useGet, useReference } from "../hooks.js";
 import { Loading, ErrorBox, VerifiedBadge, titleCase } from "../components/ui.jsx";
 import SavedSearches from "../components/SavedSearches.jsx";
+import Combo from "../components/Combo.jsx";
 
 export default function Search() {
   const ref = useReference();
@@ -15,7 +16,7 @@ export default function Search() {
       <h1>Programs & scholarships</h1>
       <div className="card grid2">
         <div><label>Search</label><input value={f.q} onChange={set("q")} placeholder="e.g. data science" /></div>
-        <div><label>Country</label><select value={f.country} onChange={set("country")}><option value="">Any</option>{ref?.countries.filter((c) => c.launch_destination).map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+        <div><label>Country</label><Combo value={f.country} blank="Any" options={(ref?.countries ?? []).filter((c) => c.launch_destination).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, country: v }))} /></div>
         <div><label>Type</label><select value={f.type} onChange={set("type")}><option value="">Any</option><option value="program">Programs</option><option value="scholarship">Scholarships</option></select></div>
         <div><label>Level</label><select value={f.level} onChange={set("level")}><option value="">Any</option><option value="bachelor">Bachelor's</option><option value="master">Master's</option><option value="phd">PhD</option></select></div>
       </div>

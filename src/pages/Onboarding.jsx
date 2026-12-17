@@ -9,6 +9,7 @@ import SchoolInput from "../components/SchoolInput.jsx";
 import Combo from "../components/Combo.jsx";
 import { useFeatures } from "../features.jsx";
 
+const ORDER = ["europe", "africa", "asia", "middle-east", "north-america", "south-america", "oceania"];
 const STEPS = ["About you", "Education", "Goals", "Budget & funding", "English"];
 const STATUSES = ["high_school", "undergraduate", "final_year_undergraduate", "recent_graduate", "graduate", "masters_student", "phd_student", "working_professional", "researcher", "other"];
 const FUNDING = [["full_only", "Fully funded only"], ["full_pref", "Prefer fully funded"], ["partial_ok", "Partial funding is fine"], ["waiver_ok", "Tuition waiver is fine"], ["self", "Self-funded is fine"], ["no_preference", "No preference"]];
@@ -23,6 +24,7 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [cont, setCont] = useState("europe");
   const [f, setF] = useState({
     fullName: "", citizenshipCountryId: "", residenceCountryId: "", city: "", whatsappNumber: "", status: "",
     institutionName: "", institutionCountryIso2: "NG", degreeLevel: "bachelor", degreeTitle: "", fieldSlug: "", endYear: "", gpa: "", scale: "5",
@@ -80,6 +82,8 @@ export default function Onboarding() {
   const fieldsTop = ref?.fields.filter((x) => x.level === 1) ?? [];
   const fieldsSub = ref?.fields.filter((x) => x.level > 1) ?? [];
   const dest = ref?.countries.filter((c) => c.launch_destination) ?? [];
+  const conts = ORDER.map((code) => ({ code, name: dest.find((c) => c.region === code)?.region_name, list: dest.filter((c) => c.region === code) })).filter((x) => x.list.length);
+  const active = conts.find((x) => x.code === cont) ?? conts[0];
 
   return (
     <>
@@ -125,7 +129,8 @@ export default function Onboarding() {
           <label>Fields you're interested in</label>
           <div className="checks">{[...fieldsTop, ...fieldsSub].map((x) => <label key={x.slug}><input type="checkbox" checked={f.fields.includes(x.slug)} onChange={() => toggle("fields", x.slug)} />{x.name}</label>)}</div>
           <label>Where would you study?</label>
-          <div className="checks">{dest.map((c) => <label key={c.iso2}><input type="checkbox" checked={f.countries.includes(c.iso2)} onChange={() => toggle("countries", c.iso2)} />{c.name}</label>)}</div>
+          <div className="tabs" role="tablist">{conts.map((x) => { const n = x.list.filter((c) => f.countries.includes(c.iso2)).length; return <button type="button" role="tab" aria-selected={x.code === active?.code} key={x.code} className={x.code === active?.code ? "on" : ""} onClick={() => setCont(x.code)}>{x.name}{n > 0 && <span className="cnt">{n}</span>}</button>; })}</div>
+          <div className="checks">{active?.list.map((c) => <label key={c.iso2}><input type="checkbox" checked={f.countries.includes(c.iso2)} onChange={() => toggle("countries", c.iso2)} />{c.name}</label>)}</div>
           <label style={{ display: "flex", gap: 6, alignItems: "center", color: "var(--ink)" }}><input style={{ width: "auto" }} type="checkbox" checked={f.anywhere} onChange={set("anywhere")} /> I'm open to anywhere</label>
         </>)}
         {step === 3 && (<>
