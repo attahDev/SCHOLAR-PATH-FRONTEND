@@ -5,6 +5,7 @@ import { get, post, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { ErrorBox, titleCase } from "../components/ui.jsx";
 import Describe from "../components/Describe.jsx";
+import SchoolInput from "../components/SchoolInput.jsx";
 import { useFeatures } from "../features.jsx";
 
 const STEPS = ["About you", "Education", "Goals", "Budget & funding", "English"];
@@ -99,7 +100,7 @@ export default function Onboarding() {
         {step === 1 && (<>
           <p className="muted">Add your most recent degree. You can add more in your profile. Skip if you don't have one yet.</p>
           <div className="grid2">
-            <div><label>Institution</label><input value={f.institutionName} onChange={set("institutionName")} /></div>
+            <div><label>Institution</label><SchoolInput value={f.institutionName} country={f.institutionCountryIso2} known={ref?.countries.map((c) => c.iso2) ?? []} onText={(v) => setF((s) => ({ ...s, institutionName: v }))} onPick={(v, c) => setF((s) => ({ ...s, institutionName: v, institutionCountryIso2: c ?? s.institutionCountryIso2 }))} /></div>
             <div><label>Institution country</label><select value={f.institutionCountryIso2} onChange={set("institutionCountryIso2")}><option value="">Choose…</option>{ref?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
             <div><label>Degree level</label><select value={f.degreeLevel} onChange={set("degreeLevel")}>{["secondary", "bachelor", "master", "phd", "other"].map((l) => <option key={l} value={l}>{titleCase(l)}</option>)}</select></div>
             <div><label>Degree title (e.g. B.Eng.)</label><input value={f.degreeTitle} onChange={set("degreeTitle")} /></div>
