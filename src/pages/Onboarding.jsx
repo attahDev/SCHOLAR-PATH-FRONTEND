@@ -6,6 +6,7 @@ import { useAuth } from "../auth.jsx";
 import { ErrorBox, titleCase } from "../components/ui.jsx";
 import Describe from "../components/Describe.jsx";
 import SchoolInput from "../components/SchoolInput.jsx";
+import Combo from "../components/Combo.jsx";
 import { useFeatures } from "../features.jsx";
 
 const STEPS = ["About you", "Education", "Goals", "Budget & funding", "English"];
@@ -90,8 +91,8 @@ export default function Onboarding() {
         {step === 0 && (<>
           <label>Full name</label><input value={f.fullName} onChange={set("fullName")} />
           <div className="grid2">
-            <div><label>Citizenship</label><select value={f.citizenshipCountryId} onChange={set("citizenshipCountryId")}><option value="">Choose…</option>{ref?.countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-            <div><label>Country you live in</label><select value={f.residenceCountryId} onChange={set("residenceCountryId")}><option value="">Choose…</option>{ref?.countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+            <div><label>Citizenship</label><Combo value={f.citizenshipCountryId} options={(ref?.countries ?? []).map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, citizenshipCountryId: v }))} /></div>
+            <div><label>Country you live in</label><Combo value={f.residenceCountryId} options={(ref?.countries ?? []).map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, residenceCountryId: v }))} /></div>
           </div>
           <div className="grid2"><div><label>City</label><input value={f.city} onChange={set("city")} /></div></div>
           <label>Where are you in your studies?</label>
@@ -101,10 +102,10 @@ export default function Onboarding() {
           <p className="muted">Add your most recent degree. You can add more in your profile. Skip if you don't have one yet.</p>
           <div className="grid2">
             <div><label>Institution</label><SchoolInput value={f.institutionName} country={f.institutionCountryIso2} known={ref?.countries.map((c) => c.iso2) ?? []} onText={(v) => setF((s) => ({ ...s, institutionName: v }))} onPick={(v, c) => setF((s) => ({ ...s, institutionName: v, institutionCountryIso2: c ?? s.institutionCountryIso2 }))} /></div>
-            <div><label>Institution country</label><select value={f.institutionCountryIso2} onChange={set("institutionCountryIso2")}><option value="">Choose…</option>{ref?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+            <div><label>Institution country</label><Combo value={f.institutionCountryIso2} options={(ref?.countries ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, institutionCountryIso2: v }))} /></div>
             <div><label>Degree level</label><select value={f.degreeLevel} onChange={set("degreeLevel")}>{["secondary", "bachelor", "master", "phd", "other"].map((l) => <option key={l} value={l}>{titleCase(l)}</option>)}</select></div>
             <div><label>Degree title (e.g. B.Eng.)</label><input value={f.degreeTitle} onChange={set("degreeTitle")} /></div>
-            <div><label>Field of study</label><select value={f.fieldSlug} onChange={set("fieldSlug")}><option value="">Choose…</option>{[...fieldsTop, ...fieldsSub].map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}</select></div>
+            <div><label>Field of study</label><Combo value={f.fieldSlug} options={[...fieldsTop, ...fieldsSub].map((x) => ({ value: x.slug, label: x.name }))} onChange={(v) => setF((s) => ({ ...s, fieldSlug: v }))} /></div>
             <div><label>Graduation year</label><input type="number" value={f.endYear} onChange={set("endYear")} /></div>
             <div><label>CGPA / GPA</label><input type="number" step="0.01" value={f.gpa} onChange={set("gpa")} /></div>
             <div><label>Out of</label><select value={f.scale} onChange={set("scale")}>{["4", "5", "10", "20", "100"].map((s) => <option key={s}>{s}</option>)}</select></div>

@@ -73,7 +73,7 @@ th,td{border-bottom:1px solid var(--ln);padding:8px;text-align:left;vertical-ali
   .bar nav a{padding:11px 12px}
   .hero h1{font-size:28px}
 }
-.school{position:relative}
+.school,.combo{position:relative}
 .opts{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--pn);border:1px solid var(--ln);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:280px;overflow-y:auto}
 .opts li{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:6px;cursor:pointer}
 .opts li.on{background:var(--b2);color:var(--br)}
