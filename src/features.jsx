@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { get } from "./api.js";
 
-const none = { ai: false, uploads: false, billing: false, email: false, inviteOnly: false, beta: false, whatsapp: false, google: false };
+const none = { ai: false, uploads: false, billing: false, email: false, inviteOnly: false, spots: null, beta: false, whatsapp: false, google: false };
 const Ctx = createContext({ ...none, ready: false });
 
 export const useFeatures = () => useContext(Ctx);

@@ -52,7 +52,7 @@ export default function Auth({ mode }) {
           {register && <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>I agree to the <Link to="/terms" target="_blank">Terms of Use</Link> and have read the <Link to="/privacy" target="_blank">Privacy Notice</Link>.</span></label>}
           <p><button className="primary" disabled={busy || (register && !consent)}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button></p>
           {!register && <p className="muted"><Link to="/forgot">Forgot your password?</Link></p>}
-          <p className="muted">{register ? <>Already have an account? <Link to="/login">Sign in</Link></> : <>New here? <Link to="/">Join the early-access list</Link></>}</p>
+          <p className="muted">{register ? <>Already have an account? <Link to="/login">Sign in</Link></> : <>New here? {feat.inviteOnly ? <Link to="/">Join the early-access list</Link> : <Link to="/register">Create an account</Link>}</>}</p>
         </form>
       )}
     </div>
