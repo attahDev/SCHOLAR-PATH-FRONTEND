@@ -79,7 +79,6 @@ export default function Verify() {
 
   return (
     <>
-      <p><Link to="/admin">← Admin</Link></p>
       <h1>Verification</h1>
       <div className="card row">
         <label style={{ margin: 0 }}>Show</label>

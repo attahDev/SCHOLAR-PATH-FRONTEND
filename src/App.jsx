@@ -27,6 +27,11 @@ import WaitlistAdmin from "./pages/WaitlistAdmin.jsx";
 import AdminUsers from "./pages/AdminUsers.jsx";
 import AdminSources from "./pages/AdminSources.jsx";
 import FeedbackInbox from "./pages/FeedbackInbox.jsx";
+import AdminLayout from "./components/AdminLayout.jsx";
+import AdminAdd from "./pages/AdminAdd.jsx";
+import AdminReview from "./pages/AdminReview.jsx";
+import AdminListings from "./pages/AdminListings.jsx";
+import AdminReports from "./pages/AdminReports.jsx";
 import PublicShell from "./components/PublicShell.jsx";
 import Footer from "./components/Footer.jsx";
 
@@ -89,12 +94,18 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/feedback" element={<Feedback />} />
-        <Route path="/admin" element={me.role === "admin" ? <Admin /> : <Navigate to="/" />} />
-        <Route path="/admin/verify" element={me.role === "admin" ? <Verify /> : <Navigate to="/" />} />
-        <Route path="/admin/waitlist" element={me.role === "admin" ? <WaitlistAdmin /> : <Navigate to="/" />} />
-        <Route path="/admin/users" element={me.role === "admin" ? <AdminUsers /> : <Navigate to="/" />} />
-        <Route path="/admin/sources" element={me.role === "admin" ? <AdminSources /> : <Navigate to="/" />} />
-        <Route path="/admin/feedback" element={me.role === "admin" ? <FeedbackInbox /> : <Navigate to="/" />} />
+        <Route path="/admin" element={me.role === "admin" ? <AdminLayout /> : <Navigate to="/" />}>
+          <Route index element={<Admin />} />
+          <Route path="add" element={<AdminAdd />} />
+          <Route path="review" element={<AdminReview />} />
+          <Route path="listings" element={<AdminListings />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="verify" element={<Verify />} />
+          <Route path="waitlist" element={<WaitlistAdmin />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="sources" element={<AdminSources />} />
+          <Route path="feedback" element={<FeedbackInbox />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Shell>

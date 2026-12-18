@@ -19,7 +19,6 @@ export default function AdminUsers() {
   };
   return (
     <>
-      <p><Link to="/admin">← Admin</Link></p>
       <h1>Users</h1>
       <ErrorBox error={error || err} />
       {msg && <div className="banner">{msg}</div>}

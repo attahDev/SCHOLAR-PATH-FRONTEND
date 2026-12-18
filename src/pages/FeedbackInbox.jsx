@@ -12,7 +12,6 @@ export default function FeedbackInbox() {
 
   return (
     <>
-      <p><Link to="/admin">← Admin</Link></p>
       <h1>Feedback</h1>
       <ErrorBox error={error || err} />
       <div className="card row">

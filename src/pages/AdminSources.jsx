@@ -28,8 +28,7 @@ export default function AdminSources() {
   const rows = (data?.countries ?? []).filter((c) => !onlyEmpty || c.schools === 0);
   return (
     <>
-      <p><Link to="/admin">← Admin</Link></p>
-      <h1>School coverage</h1>
+      <h1>Schools and crawler</h1>
       <ErrorBox error={error || err} />
       {msg && <div className="banner">{msg}</div>}
       <div className="card"><h2>Crawler status</h2>

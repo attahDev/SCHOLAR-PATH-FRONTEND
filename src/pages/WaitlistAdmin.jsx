@@ -23,7 +23,6 @@ export default function WaitlistAdmin() {
 
   return (
     <>
-      <p><Link to="/admin">← Admin</Link></p>
       <h1>Waitlist</h1>
       <ErrorBox error={error || err} />
       {msg && <div className="banner">{msg}</div>}
