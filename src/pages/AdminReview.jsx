@@ -26,6 +26,8 @@ function Item({ s, onChanged, setMsg, setErr }) {
           <strong>{x.title || "Untitled"}</strong> <span className="badge neutral">{titleCase(x.type ?? "")}</span> <span className="badge neutral">{ORIGIN[s.origin] ?? s.origin}</span>
           <div className="muted">{school}{country && `, ${country}`}{x.degreeLevel && ` · ${titleCase(x.degreeLevel)}`}</div>
           {s.source_url && <div className="muted"><a href={s.source_url} target="_blank" rel="noreferrer">Open the source page</a> and compare it with the details</div>}
+          {!blocked && s.origin === "scraper" && (s.confidence != null && s.confidence < 0.6 || s.warnings?.length > 0) && (
+            <div className="muted">Why it needs a person: {[s.confidence != null && s.confidence < 0.6 && `the AI was only ${Math.round(s.confidence * 100)}% sure`, ...(s.warnings ?? [])].filter(Boolean).join("; ")}.</div>)}
           {blocked && <ul className="problems">{s.validation_errors.map((e) => <li key={e}>{e}</li>)}</ul>}
         </div>
         {!rejecting && <div className="row">

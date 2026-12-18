@@ -9,7 +9,7 @@ export const EligibilityBadge = ({ value }) => <span className={`badge ${ELIG[va
 
 const VERIF = { verified: "ok", needs_verification: "warn", expired: "no", conflicting: "no" };
 export const VerifiedBadge = ({ status }) =>
-  <span className={`badge ${VERIF[status] ?? "neutral"}`}>{status === "verified" ? "Verified" : status === "needs_verification" ? "Needs verification" : status === "expired" ? "Expired" : status === "conflicting" ? "Conflicting info" : "Not verified"}</span>;
+  <span className={`badge ${VERIF[status] ?? "neutral"}`}>{status === "verified" ? "Verified" : status === "needs_verification" ? "To be confirmed" : status === "expired" ? "Expired" : status === "conflicting" ? "Conflicting info" : "Not verified"}</span>;
 
 export function FitBars({ fit }) {
   if (!fit) return null;
