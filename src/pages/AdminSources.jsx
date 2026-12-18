@@ -1,0 +1,53 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useGet } from "../hooks.js";
+import { post } from "../api.js";
+import { Loading, ErrorBox } from "../components/ui.jsx";
+
+const FILTER = "master|program|course|degree|scholar|study|admission";
+
+export default function AdminSources() {
+  const { data, error, loading, reload } = useGet("/admin/coverage");
+  const [f, setF] = useState({ country: "", school: "", site: "" });
+  const [onlyEmpty, setOnlyEmpty] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [err, setErr] = useState(null);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const add = async (e) => {
+    e.preventDefault(); setErr(null); setMsg(null);
+    try {
+      const origin = new URL(/^https?:\/\//i.test(f.site) ? f.site : `https://${f.site}`).origin;
+      const base = { school: f.school.trim(), countryIso2: f.country, sourceType: "university" };
+      const r = await post("/admin/watch", { pages: [{ ...base, url: `${origin}/sitemap.xml`, kind: "sitemap", pathFilter: FILTER }, { ...base, url: `${origin}/`, kind: "index", pathFilter: FILTER }] });
+      const bad = r.results.filter((x) => !x.id);
+      setMsg(bad.length ? bad.map((x) => `${x.url}: ${x.error}`).join("; ") : `Added ${f.school}. Its pages will be picked up within the hour.`);
+      setF({ ...f, school: "", site: "" }); await reload();
+    } catch (x) { setErr(x); }
+  };
+  const rows = (data?.countries ?? []).filter((c) => !onlyEmpty || c.schools === 0);
+  return (
+    <>
+      <p><Link to="/admin">← Admin</Link></p>
+      <h1>School coverage</h1>
+      <ErrorBox error={error || err} />
+      {msg && <div className="banner">{msg}</div>}
+      <form className="card" onSubmit={add}>
+        <h2>Add a school by hand</h2>
+        <div className="grid2">
+          <div><label>Country</label><select required value={f.country} onChange={set("country")}><option value="">Choose</option>{data?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+          <div><label>School name</label><input required value={f.school} onChange={set("school")} /></div>
+          <div><label>School website</label><input required placeholder="https://www.example.edu" value={f.site} onChange={set("site")} /></div>
+        </div>
+        <p><button className="primary">Add school</button></p>
+      </form>
+      <div className="card row"><label style={{ display: "flex", gap: 6, alignItems: "center", margin: 0 }}><input style={{ width: "auto" }} type="checkbox" checked={onlyEmpty} onChange={(e) => setOnlyEmpty(e.target.checked)} /> Only countries with no schools</label>
+        {data && <span className="muted">{data.countries.filter((c) => c.schools === 0).length} of {data.countries.length} countries have no schools yet</span>}</div>
+      {loading && !data ? <Loading /> : (
+        <div className="card scroll"><table>
+          <thead><tr><th>Country</th><th>Schools</th><th>Programme pages found</th><th>Live listings</th></tr></thead>
+          <tbody>{rows.map((c) => <tr key={c.iso2}><td>{c.name}</td><td>{c.schools}</td><td>{c.pages}</td><td>{c.live}</td></tr>)}</tbody>
+        </table></div>
+      )}
+    </>
+  );
+}

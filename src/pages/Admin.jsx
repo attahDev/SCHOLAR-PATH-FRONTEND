@@ -35,7 +35,7 @@ export default function Admin() {
           <button onClick={() => run(() => post(`/admin/opportunities/${oppId}/activate`), "Activated.")}>Activate</button>
           <button className="danger" onClick={() => { const reason = window.prompt("Reason for archiving?"); if (reason) run(() => post(`/admin/opportunities/${oppId}/archive`, { reason }), "Archived."); }}>Archive</button></div>
         <p className="muted">Activation checks verification rules on the server. Check each field against its source on the <Link to="/admin/verify">verification page</Link> first.</p></div>
-      <div className="card"><h2>Beta</h2><p className="row"><Link className="btn" to="/admin/waitlist">Waitlist and invites</Link><Link className="btn" to="/admin/feedback">Feedback inbox</Link><Link className="btn" to="/admin/verify">Verification</Link></p></div>
+      <div className="card"><h2>Manage</h2><p className="row"><Link className="btn" to="/admin/waitlist">Waitlist and invites</Link><Link className="btn" to="/admin/feedback">Feedback inbox</Link><Link className="btn" to="/admin/verify">Verification</Link><Link className="btn" to="/admin/users">Users and admins</Link><Link className="btn" to="/admin/sources">School coverage</Link></p></div>
       <Metrics />
       <div className="card"><h2>User reports</h2>
         {reports.loading ? <Loading /> : reports.data?.reports.length === 0 ? <p className="muted">No open reports.</p> : reports.data?.reports.map((r) => (

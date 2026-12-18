@@ -24,6 +24,8 @@ import Privacy from "./pages/Privacy.jsx";
 import Terms from "./pages/Terms.jsx";
 import Feedback from "./pages/Feedback.jsx";
 import WaitlistAdmin from "./pages/WaitlistAdmin.jsx";
+import AdminUsers from "./pages/AdminUsers.jsx";
+import AdminSources from "./pages/AdminSources.jsx";
 import FeedbackInbox from "./pages/FeedbackInbox.jsx";
 import PublicShell from "./components/PublicShell.jsx";
 import Footer from "./components/Footer.jsx";
@@ -90,6 +92,8 @@ export default function App() {
         <Route path="/admin" element={me.role === "admin" ? <Admin /> : <Navigate to="/" />} />
         <Route path="/admin/verify" element={me.role === "admin" ? <Verify /> : <Navigate to="/" />} />
         <Route path="/admin/waitlist" element={me.role === "admin" ? <WaitlistAdmin /> : <Navigate to="/" />} />
+        <Route path="/admin/users" element={me.role === "admin" ? <AdminUsers /> : <Navigate to="/" />} />
+        <Route path="/admin/sources" element={me.role === "admin" ? <AdminSources /> : <Navigate to="/" />} />
         <Route path="/admin/feedback" element={me.role === "admin" ? <FeedbackInbox /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
