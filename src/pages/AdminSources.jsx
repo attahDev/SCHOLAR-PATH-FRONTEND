@@ -8,6 +8,7 @@ const FILTER = "master|program|course|degree|scholar|study|admission";
 
 export default function AdminSources() {
   const { data, error, loading, reload } = useGet("/admin/coverage");
+  const status = useGet("/admin/crawler");
   const [f, setF] = useState({ country: "", school: "", site: "" });
   const [onlyEmpty, setOnlyEmpty] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -31,6 +32,15 @@ export default function AdminSources() {
       <h1>School coverage</h1>
       <ErrorBox error={error || err} />
       {msg && <div className="banner">{msg}</div>}
+      <div className="card"><h2>Crawler status</h2>
+        {status.loading && !status.data ? <Loading /> : status.data && (() => { const d = status.data; const lr = d.lastRound; return (
+          <>
+            <p>{lr ? <>Last round: {new Date(lr.at).toLocaleString()}. {lr.error ? <span style={{ color: "var(--no)" }}>It failed: {lr.error}</span> : <>Seeded {lr.result.seeded} pages, queued {lr.result.discovered} school pages and {lr.result.queued} programme pages, published {lr.result.published}.</>}</> : <span style={{ color: "var(--no)" }}>No crawler round has been recorded yet. Either the new version is still deploying, or background jobs are not running (RUN_JOBS must be true on Render).</span>}</p>
+            <p>AI key (GEMINI_API_KEY): {d.geminiConfigured ? "set" : <span style={{ color: "var(--no)" }}>missing, so programme pages are never read</span>}. Pending review: {d.pendingReview}. Live listings: {d.liveListings}.</p>
+            <p className="muted">Watched pages: {d.pages.map((p) => `${p.total} ${p.kind} (${p.checked} checked)`).join(", ") || "none yet"}. Jobs: {d.jobs.map((j) => `${j.n} ${j.status}`).join(", ") || "none"}.</p>
+            {d.recentErrors.length > 0 && <div className="muted">Recent page errors:{d.recentErrors.map((e) => <div key={e.url}>{e.url}: {e.last_error}</div>)}</div>}
+          </>); })()}
+      </div>
       <form className="card" onSubmit={add}>
         <h2>Add a school by hand</h2>
         <div className="grid2">

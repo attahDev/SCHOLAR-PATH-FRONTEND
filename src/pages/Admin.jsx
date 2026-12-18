@@ -16,8 +16,8 @@ export default function Admin() {
     <>
       <h1>Admin</h1>
       <ErrorBox error={error} />{out && <div className="banner">{out}</div>}
-      <div className="card"><h2>Stage a record</h2>
-        <p className="muted">Everything lands in staging first; nothing reaches the catalog until you publish and then activate it.</p>
+      <div className="card"><h2>Stage a record by hand</h2>
+        <p className="muted">This box is for adding one record yourself and starts with a sample (MSc Example, example.edu). It is not the crawler. Real programmes arrive on their own from the school pages; replace the sample with a real record before pressing Stage.</p>
         <textarea rows={12} value={json} onChange={(e) => setJson(e.target.value)} style={{ fontFamily: "monospace" }} />
         <p><button className="primary" onClick={() => run(async () => { const r = await post("/admin/staging", { extracted: JSON.parse(json) }); return r.errors.length ? `Staged #${r.id} with validation errors: ${r.errors.join("; ")}` : `Staged #${r.id}`; })}>Stage</button></p></div>
       <div className="card"><h2>Pending review</h2>
