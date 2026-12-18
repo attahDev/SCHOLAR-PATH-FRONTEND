@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useGet } from "../hooks.js";
 import { post } from "../api.js";
 import { useAuth } from "../auth.jsx";
-import { Loading, ErrorBox, EligibilityBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
+import { Loading, ErrorBox, EligibilityBadge, FitBars, Evidence, UpgradeNote, Logo, eur, eurRange, moneyPer, months, titleCase } from "../components/ui.jsx";
 
 function Card({ r, onSaved }) {
   const [msg, setMsg] = useState(null);
@@ -14,9 +14,13 @@ function Card({ r, onSaved }) {
   return (
     <div className="card">
       <div className="spread">
-        <div>
-          <h3><Link to={`/opportunity/${r.opportunity_id}`}>{r.title}</Link></h3>
-          <span className="muted">{titleCase(r.type)}</span>
+        <div className="school">
+          <Logo url={r.logo_url} name={r.university} />
+          <div>
+            <h3 style={{ marginBottom: 2 }}><Link to={`/opportunity/${r.opportunity_id}`}>{r.title}</Link></h3>
+            {r.university && <div>{r.university}{r.city ? `, ${r.city}` : ""}</div>}
+            <span className="muted">{[titleCase(r.type), titleCase(r.degree_level), r.country, months(r.duration_months), r.tuition_amount != null ? moneyPer(r.tuition_amount, r.tuition_currency, r.tuition_period) : null].filter(Boolean).join(" · ")}</span>
+          </div>
         </div>
         <EligibilityBadge value={r.eligibility} />
       </div>

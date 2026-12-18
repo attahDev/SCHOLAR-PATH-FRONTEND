@@ -4,9 +4,60 @@ import { useGet, toggleCompare, getCompare } from "../hooks.js";
 import { post } from "../api.js";
 import Advisor from "../components/Advisor.jsx";
 import { useFeatures } from "../features.jsx";
-import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
+import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, Logo, eur, eurRange, money, moneyPer, months, reqLine, strictNote, REQ_GROUPS, titleCase } from "../components/ui.jsx";
 
 const KINDS = [["incorrect_info", "Incorrect information"], ["expired", "Expired"], ["broken_link", "Broken link"], ["incorrect_deadline", "Wrong deadline"], ["incorrect_eligibility", "Wrong eligibility"], ["duplicate", "Duplicate"], ["suspicious", "Suspicious / scam"]];
+
+function Facts({ o, uni, program: p, grant, deadlines }) {
+  const rows = [];
+  const add = (k, v) => { if (v != null && v !== "") rows.push([k, v]); };
+  add("Degree", titleCase(o.degree_level));
+  add("Field", o.field);
+  if (p) {
+    add("Duration", months(p.duration_months));
+    add("Credits", p.ects ? `${p.ects} ECTS` : null);
+    add("Language of instruction", p.language_of_instruction);
+    add("Study mode", p.study_mode ? titleCase(p.study_mode) : null);
+    add("Delivery", p.delivery ? titleCase(p.delivery) : null);
+    add("Tuition fee", p.tuition_amount != null ? moneyPer(p.tuition_amount, p.tuition_currency, p.tuition_period) : null);
+    add("Application fee", p.application_fee != null ? money(p.application_fee, p.application_fee_currency) : null);
+  }
+  if (grant) {
+    add("Funding", titleCase(grant.funding_type));
+    add("Amount", grant.amount != null ? moneyPer(grant.amount, grant.currency, grant.amount_period) : null);
+    const covers = [["tuition", grant.covers_tuition], ["living costs", grant.covers_living], ["accommodation", grant.covers_accommodation], ["travel", grant.covers_travel], ["insurance", grant.covers_insurance]].filter(([, on]) => on).map(([n]) => n);
+    add("Covers", covers.join(", "));
+  }
+  add("Location", [uni?.city, o.country].filter(Boolean).join(", "));
+  const intakes = deadlines.filter((d) => d.intake).map((d) => d.intake);
+  add("Intake", [...new Set(intakes)].join(", "));
+  const next = deadlines.filter((d) => d.closes_on && !d.rolling).map((d) => String(d.closes_on).slice(0, 10)).sort()[0];
+  add("Application deadline", deadlines.some((d) => d.rolling) ? "Rolling" : next);
+  return <dl className="facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}
+
+function Requirements({ list }) {
+  if (!list.length) return <p className="muted">The school hasn't published specific requirements that we could find yet. Check the university page.</p>;
+  const lines = list.map((r) => ({ r, line: reqLine(r) }));
+  return (
+    <>
+      {REQ_GROUPS.map((g) => {
+        const items = lines.filter((x) => x.line[0] === g);
+        if (!items.length) return null;
+        return (
+          <div key={g}>
+            <strong>{g}</strong>
+            <ul className="reqs">
+              {items.map(({ r, line }) => (
+                <li key={r.id}>{line[1]}{strictNote(r.strictness)}{!r.verified && <span className="muted"> · not yet verified by our team</span>}{r.original_text && <div className="muted">From the school: “{r.original_text}”</div>}</li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 function Pathways({ id }) {
   const { data, error, loading } = useGet(`/opportunities/${id}/pathways`);
@@ -33,7 +84,9 @@ export default function OpportunityDetail() {
 
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  const { opportunity: o, deadlines, decision: d } = data;
+  const { opportunity: o, deadlines, decision: d, university: uni, provider, program, scholarship: grant, requirements } = data;
+  const owner = uni?.name ?? provider?.name;
+  const home = uni?.website ?? uni?.admissions_url;
   const oid = Number(id);
   const act = async (fn, ok) => { try { await fn(); setMsg(ok); } catch (e) { setMsg(e.status === 402 ? "Free plan limit reached — see Premium." : e.message); } };
   const failing = d.eligibilityDetail.filter((x) => x.outcome === "unmet");
@@ -43,16 +96,18 @@ export default function OpportunityDetail() {
       <p><Link to="/search">← Back</Link></p>
       <div className="card">
         <div className="spread">
-          <div><h1>{o.title}</h1><span className="muted">{titleCase(o.type)} · {titleCase(o.degree_level)} · {o.country} · {o.field}</span></div>
+          <div className="school">
+            <Logo url={uni?.logo_url} name={owner} size={64} />
+            <div><h1 style={{ marginBottom: 2 }}>{o.title}</h1><span className="muted">{owner ? `${owner} · ` : ""}{[uni?.city, o.country].filter(Boolean).join(", ")}</span></div>
+          </div>
           <div><EligibilityBadge value={d.eligibility} /> <VerifiedBadge status={o.verification_status} /></div>
         </div>
         {o.sponsored && <p><span className="badge warn">Sponsored{o.sponsor_label ? `: ${o.sponsor_label}` : ""}</span> <span className="muted">Sponsorship never affects eligibility or match results.</span></p>}
-        {o.description && <p>{o.description}</p>}
-        <p className="muted">
-          {o.source_url ? <>Source: <a href={o.source_url} target="_blank" rel="noreferrer">{o.source_url}</a></> : "Source not recorded."}
-          {o.application_url && <> · <a href={o.application_url} target="_blank" rel="noreferrer">Official application page</a></>}
-        </p>
-        {deadlines.length > 0 && <p><strong>Deadlines:</strong> {deadlines.map((x) => `${titleCase(x.type)}: ${x.rolling ? "rolling" : x.closes_on ? String(x.closes_on).slice(0, 10) : "not published"}`).join(" · ")}</p>}
+        <div className="row" style={{ margin: "12px 0" }}>
+          {o.source_url && <a className="btn" href={o.source_url} target="_blank" rel="noreferrer">See this on the university's site</a>}
+          {o.application_url && <a className="btn" href={o.application_url} target="_blank" rel="noreferrer">Apply on the university's site</a>}
+          {home && <a href={home} target="_blank" rel="noreferrer">{uni?.name ?? "University"} website</a>}
+        </div>
         <div className="row">
           <button className="primary" onClick={() => act(() => post(`/saved/${oid}`), "Saved.")}>Save</button>
           <button onClick={() => act(async () => { await post(`/applications/${oid}`); nav("/applications"); }, "Tracking started.")}>Track application</button>
@@ -69,6 +124,20 @@ export default function OpportunityDetail() {
             <p><button onClick={() => act(async () => { await post(`/opportunities/${oid}/report`, { kind: report.kind, message: report.message }); setReport({ ...report, open: false, message: "" }); }, "Thanks — our team will review it.")}>Send report</button></p>
           </div>
         )}
+      </div>
+
+      <div className="card"><h2>At a glance</h2><Facts o={o} uni={uni} program={program} grant={grant} deadlines={deadlines} /></div>
+
+      {(o.description || program?.outline) && (
+        <div className="card"><h2>About this {o.type === "scholarship" ? "scholarship" : "programme"}</h2>
+          {o.description && <p>{o.description}</p>}
+          {program?.outline && <p><strong>What you'll study:</strong> {program.outline}</p>}
+        </div>
+      )}
+
+      <div className="card"><h2>Admission requirements</h2>
+        <Requirements list={requirements ?? []} />
+        <p className="muted">These come from the university's own pages. Always confirm the latest details with the university before you apply.</p>
       </div>
 
       {d.excludedReason && <div className="banner err">{{ country: "You asked us to exclude this country, so it is hidden from your recommendations.", field: "You asked us to exclude this field, so it is hidden from your recommendations.", degree_level: "This is a different degree level from the one you are looking for, so it is hidden from your recommendations.", deadline_passed: "Applications for this have closed, so it is hidden from your recommendations." }[d.excludedReason]}</div>}

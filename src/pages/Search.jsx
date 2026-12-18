@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useGet, useReference } from "../hooks.js";
-import { Loading, ErrorBox, VerifiedBadge, titleCase } from "../components/ui.jsx";
+import { Loading, ErrorBox, VerifiedBadge, Logo, moneyPer, months, titleCase } from "../components/ui.jsx";
 import SavedSearches from "../components/SavedSearches.jsx";
 
 export default function Search() {
@@ -25,10 +25,14 @@ export default function Search() {
       {data?.results.length === 0 && <p className="muted">Nothing matches those filters yet.</p>}
       {data?.results.map((o) => (
         <div className="card spread" key={o.id}>
-          <div>
-            <h3><Link to={`/opportunity/${o.id}`}>{o.title}</Link></h3>
-            <span className="muted">{titleCase(o.type)} · {titleCase(o.degree_level)} · {o.country} · {o.field}</span>
+          <div className="school">
+            <Logo url={o.logo_url} name={o.university} />
+            <div>
+            <h3 style={{ marginBottom: 2 }}><Link to={`/opportunity/${o.id}`}>{o.title}</Link></h3>
+            {o.university && <div>{o.university}{o.city ? `, ${o.city}` : ""}</div>}
+            <span className="muted">{[titleCase(o.type), titleCase(o.degree_level), o.country, o.field, months(o.duration_months), o.tuition_amount != null ? moneyPer(o.tuition_amount, o.tuition_currency, o.tuition_period) : null].filter(Boolean).join(" · ")}</span>
             {o.sponsored && <> <span className="badge warn">Sponsored{o.sponsor_label ? `: ${o.sponsor_label}` : ""}</span></>}
+            </div>
           </div>
           <VerifiedBadge status={o.verification_status} />
         </div>
