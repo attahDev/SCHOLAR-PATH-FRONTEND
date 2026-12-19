@@ -35,8 +35,8 @@ export default function AdminSources() {
         {status.loading && !status.data ? <Loading /> : status.data && (() => { const d = status.data; const lr = d.lastRound; return (
           <>
             <p>{lr ? <>Last round: {new Date(lr.at).toLocaleString()}. {lr.error ? <span style={{ color: "var(--no)" }}>It failed: {lr.error}</span> : <>Seeded {lr.result.seeded} pages, queued {lr.result.discovered} school pages and {lr.result.queued} programme pages, published {lr.result.published}.</>}</> : <span style={{ color: "var(--no)" }}>No crawler round has been recorded yet. Either the new version is still deploying, or background jobs are not running (RUN_JOBS must be true on Render).</span>}</p>
-            <p>AI key (GEMINI_API_KEY): {d.geminiConfigured ? "set" : <span style={{ color: "var(--no)" }}>missing, so programme pages are never read</span>}. Pending review: {d.pendingReview}. Live listings: {d.liveListings}.</p>
-            {d.geminiPerDay != null && <p>AI reads today: {d.geminiToday ?? 0} of {d.geminiPerDay} allowed. The crawler stops reading new pages when the limit is reached and carries on tomorrow.</p>}
+            <p>AI key (GROQ_API_KEY): {d.aiConfigured ? (d.aiProvider === "gemini" ? "set (old Gemini key in use)" : "set") : <span style={{ color: "var(--no)" }}>missing, so programme pages are never read</span>}. Pending review: {d.pendingReview}. Live listings: {d.liveListings}.</p>
+            {d.aiPerDay != null && <p>AI reads today: {d.aiToday ?? 0} of {d.aiPerDay} allowed. The crawler stops reading new pages when the limit is reached and carries on tomorrow.</p>}
             <p className="muted">Watched pages: {d.pages.map((p) => `${p.total} ${p.kind} (${p.checked} checked)`).join(", ") || "none yet"}. Jobs: {d.jobs.map((j) => `${j.n} ${j.status}`).join(", ") || "none"}.</p>
             {d.recentErrors.length > 0 && <div className="muted">Recent page errors:{d.recentErrors.map((e) => <div key={e.url}>{e.url}: {e.last_error}</div>)}</div>}
           </>); })()}

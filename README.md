@@ -36,7 +36,7 @@ Admin (staging, publish, activate/archive, user reports, metrics, field-level ve
 
 ## Not built yet
 
-Google sign-in and WhatsApp delivery. Document upload and the advisor need the backend's storage and Gemini
+Google sign-in and WhatsApp delivery. Document upload and the advisor need the backend's storage and Groq
 settings before they do anything; without them the UI shows a plain "isn't set up yet" message.
 
 The main flows have been driven in a real browser against the backend's dev server: sign up, onboarding,

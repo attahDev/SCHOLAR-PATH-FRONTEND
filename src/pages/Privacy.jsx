@@ -27,7 +27,7 @@ export default function Privacy() {
       <ul>
         <li>Hosting and database: Render, Vercel and Neon.</li>
         <li>Email: Brevo.</li>
-        <li>AI assistant: Google Gemini. When you use an AI feature, the text you type and details of the opportunity you're asking about are sent to Google. Your name and email are not.</li>
+        <li>AI assistant: Groq, which runs the AI model for us. When you use an AI feature, the text you type and details of the opportunity you're asking about are sent to Groq. Your name and email are not.</li>
         <li>File storage for documents: Cloudflare R2 or Amazon S3, only if document upload is switched on.</li>
         <li>Payments: Paystack, only if and when paid plans start.</li>
       </ul>

@@ -6,7 +6,7 @@ import Metrics from "../components/Metrics.jsx";
 function crawlerHealth(d) {
   if (!d) return null;
   const lr = d.lastRound;
-  if (!d.geminiConfigured) return { tone: "no", text: "The crawler can find school pages but cannot read programme pages, because the AI key is missing on the server (GEMINI_API_KEY)." };
+  if (!d.aiConfigured) return { tone: "no", text: "The crawler can find school pages but cannot read programme pages, because the AI key is missing on the server (GROQ_API_KEY)." };
   if (!lr) return { tone: "warn", text: "No crawler round has run yet. If this stays so for more than an hour, background jobs are off on the server (RUN_JOBS must be true)." };
   if (lr.error) return { tone: "no", text: `The last crawler round failed: ${lr.error}` };
   const hours = (Date.now() - new Date(lr.at).getTime()) / 36e5;
