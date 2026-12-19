@@ -1,11 +1,14 @@
 // Public landing page: animated product demo, how it works, and the early-access form.
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { post } from "../api.js";
 import { useFeatures } from "../features.jsx";
 import { ErrorBox } from "../components/ui.jsx";
-import { CheckCard, CostBar, RouteDiagram, Reveal } from "./landing-parts.jsx";
+import { CheckCard, CostBar, RouteList, SurePanel, Marquee, Reveal } from "./landing-parts.jsx";
+import { COUNTRY_NAMES } from "../data/countries.js";
 import "../landing.css";
+
+const WorldMap = lazy(() => import("./world-map.jsx"));
 
 const COUNTRIES = [["NG", "Nigeria"], ["GH", "Ghana"], ["KE", "Kenya"], ["UG", "Uganda"], ["TZ", "Tanzania"], ["ZA", "South Africa"], ["CM", "Cameroon"], ["ET", "Ethiopia"], ["RW", "Rwanda"], ["SN", "Senegal"], ["EG", "Egypt"], ["IN", "India"], ["PK", "Pakistan"], ["BD", "Bangladesh"], ["", "Somewhere else"]];
 
@@ -27,6 +30,11 @@ export default function Landing() {
     finally { setBusy(false); }
   };
 
+  useEffect(() => {
+    document.documentElement.classList.add("lp-page");
+    return () => document.documentElement.classList.remove("lp-page");
+  }, []);
+
   return (
     <div className="lp">
       <section className="lp-hero">
@@ -35,7 +43,7 @@ export default function Landing() {
           <h1>
             <span className="ln"><span style={{ "--l": 0 }}>Find the scholarships</span></span>
             <span className="ln"><span style={{ "--l": 1 }}>and programmes that</span></span>
-            <span className="ln"><span style={{ "--l": 2 }}><em>actually fit you.<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C60 3 120 12 180 6s90-2 118 2" pathLength="1" /></svg></em></span></span>
+            <span className="ln"><span style={{ "--l": 2 }}><em>actually fit you.</em></span></span>
           </h1>
           <p className="lp-sub">Tell us about your degree, grades and budget once. ScholarPath checks each opportunity against what you actually have, shows what you're missing, and never leaves you at a dead end.</p>
           {open && <p className="lp-cta"><Link className="btn primary" to="/register">Create your free account</Link><span>No payment, no card</span></p>}
@@ -44,24 +52,34 @@ export default function Landing() {
         <CheckCard />
       </section>
 
-      <section className="lp-sec lp-cost">
-        <Reveal className="lp-head">
-          <h2>See the real cost, not just the tuition.</h2>
-          <p>Tuition plus estimated living costs for the country, shown as a range and set against your own budget.</p>
-        </Reveal>
-        <CostBar />
+      <section className="lp-band">
+        <div className="lp-band-in">
+          <Reveal className="lp-head inv">
+            <h2>Not a shortlist of ten countries. <em>All of them.</em></h2>
+            <p>ScholarPath is built to search every country on its list, from {COUNTRY_NAMES[0]} to {COUNTRY_NAMES[COUNTRY_NAMES.length - 1]}, and keeps adding schools as it goes.</p>
+          </Reveal>
+          <div className="lp-map"><Suspense fallback={null}><WorldMap /></Suspense></div>
+        </div>
+        <Marquee names={COUNTRY_NAMES} />
       </section>
 
-      <section className="lp-sec lp-next">
-        <Reveal className="lp-head wide">
-          <h2>When it's a no, you still get a next step.</h2>
-          <p>We show what's missing and the routes that could work instead, so no result is a dead end.</p>
-        </Reveal>
-        <RouteDiagram />
+      <section className="lp-scene">
+        <div className="lp-step">
+          <Reveal className="lp-text"><span className="lp-tag">The real cost</span><h2>See the cost, not just the tuition.</h2><p>Tuition plus estimated living costs for the country, shown as a range and set against your own budget.</p></Reveal>
+          <div className="lp-vis"><div className="vis"><p className="vis-top">Sample numbers</p><CostBar /></div></div>
+        </div>
+        <div className="lp-step">
+          <Reveal className="lp-text"><span className="lp-tag">A next step</span><h2>When it's a no, you still get a route.</h2><p>We show what's missing and the ways that could work instead, so no result is a dead end.</p></Reveal>
+          <div className="lp-vis"><div className="vis"><p className="vis-top">Sample route</p><RouteList /></div></div>
+        </div>
+        <div className="lp-step">
+          <Reveal className="lp-text"><span className="lp-tag">Straight answers</span><h2>We tell you what we're not sure about.</h2><p>Anything we haven't verified is marked as such, so you never plan a deadline around a guess.</p></Reveal>
+          <div className="lp-vis"><div className="vis"><p className="vis-top">Sample listing</p><SurePanel /></div></div>
+        </div>
       </section>
 
-      <section className="lp-sec lp-how" id="how">
-        <Reveal as="h2" className="lp-how-title">Three steps, about ten minutes.</Reveal>
+      <section className="lp-how" id="how">
+        <Reveal as="h2">Three steps, about ten minutes.</Reveal>
         <ol className="lp-steps">
           {[["Create your account", "Takes a minute. No payment, no card."], ["Add your profile", "Your degree, grades, budget and goals, once."], ["See what fits", "Matches, gaps and costs for each opportunity, and what's still missing."]].map(([t, d], i) => (
             <Reveal as="li" key={t} delay={i * 90}><b>{t}</b><span>{d}</span></Reveal>
@@ -69,8 +87,12 @@ export default function Landing() {
         </ol>
       </section>
 
+      <section className="lp-close" id="join">
+        <div className="lp-close-in">
+          <Reveal className="lp-head inv"><h2>Ten minutes now. <em>Fewer dead ends later.</em></h2></Reveal>
+          {open ? <p className="lp-cta"><Link className="btn primary" to="/register">Create your free account</Link></p> : null}
       {!open && (
-        <div className="card lp-join" id="join">
+        <div className="card lp-join">
           {done ? (
             <>
               <h2>You're on the list</h2>
@@ -95,6 +117,9 @@ export default function Landing() {
           )}
         </div>
       )}
+        </div>
+      </section>
+
       <p className="muted">{feat.inviteOnly ? <>Have an invite? <Link to="/register">Create your account</Link>. </> : null}Already in? <Link to="/login">Sign in</Link>.</p>
     </div>
   );
