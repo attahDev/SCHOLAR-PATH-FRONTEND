@@ -34,15 +34,15 @@ export default function Landing() {
       </section>
 
       <div className="points">
-        <div className="card"><h3>Know where you stand</h3><p className="muted">Eligibility checked requirement by requirement, with anything we haven't verified clearly marked.</p></div>
-        <div className="card"><h3>See the real cost</h3><p className="muted">Tuition plus estimated living costs for the country, as a range, set against your own budget.</p></div>
-        <div className="card"><h3>Always a next step</h3><p className="muted">If it's a no, we show what's missing and routes that could work instead.</p></div>
+        <div className="card"><div className="ico">🎯</div><h3>Know where you stand</h3><p className="muted">Eligibility checked requirement by requirement, with anything we haven't verified clearly marked.</p></div>
+        <div className="card"><div className="ico">💶</div><h3>See the real cost</h3><p className="muted">Tuition plus estimated living costs for the country, as a range, set against your own budget.</p></div>
+        <div className="card"><div className="ico">🧭</div><h3>Always a next step</h3><p className="muted">If it's a no, we show what's missing and routes that could work instead.</p></div>
       </div>
 
       <div className="points">
-        <div className="card"><h3>1. Create your account</h3><p className="muted">Takes a minute. No payment, no card.</p></div>
-        <div className="card"><h3>2. Add your profile</h3><p className="muted">Your degree, grades, budget and goals, once.</p></div>
-        <div className="card"><h3>3. See what fits</h3><p className="muted">Matches, gaps and costs for each opportunity, and tell us what's missing.</p></div>
+        <div className="card"><div className="ico">1</div><h3>Create your account</h3><p className="muted">Takes a minute. No payment, no card.</p></div>
+        <div className="card"><div className="ico">2</div><h3>Add your profile</h3><p className="muted">Your degree, grades, budget and goals, once.</p></div>
+        <div className="card"><div className="ico">3</div><h3>See what fits</h3><p className="muted">Matches, gaps and costs for each opportunity, and tell us what's missing.</p></div>
       </div>
 
       {!open && (

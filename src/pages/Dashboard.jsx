@@ -12,7 +12,7 @@ function Card({ r, onSaved }) {
     catch (e) { setMsg(e.status === 402 ? "Free plan save limit reached — see Premium." : e.message); }
   };
   return (
-    <div className="card">
+    <div className="card opp">
       <div className="spread">
         <div>
           <h3><Link to={`/opportunity/${r.opportunity_id}`}>{r.title}</Link></h3>

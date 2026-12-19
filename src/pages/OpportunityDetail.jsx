@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useGet, toggleCompare, getCompare } from "../hooks.js";
 import { post } from "../api.js";
 import Advisor from "../components/Advisor.jsx";
+import Visa from "../components/Visa.jsx";
 import { useFeatures } from "../features.jsx";
 import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 
@@ -43,7 +44,7 @@ export default function OpportunityDetail() {
       <p><Link to="/search">← Back</Link></p>
       <div className="card">
         <div className="spread">
-          <div><h1>{o.title}</h1><span className="muted">{titleCase(o.type)} · {titleCase(o.degree_level)} · {o.country} · {o.field}</span></div>
+          <div><h1>{o.title}</h1><div className="tags"><span className="chip">{titleCase(o.type)}</span><span className="chip plain">{titleCase(o.degree_level)}</span><span className="chip plain">📍 {o.country}</span><span className="chip plain">{o.field}</span></div></div>
           <div><EligibilityBadge value={d.eligibility} /> <VerifiedBadge status={o.verification_status} /></div>
         </div>
         {o.sponsored && <p><span className="badge warn">Sponsored{o.sponsor_label ? `: ${o.sponsor_label}` : ""}</span> <span className="muted">Sponsorship never affects eligibility or match results.</span></p>}
@@ -110,6 +111,8 @@ export default function OpportunityDetail() {
           </>
         )}
       </div>
+
+      <Visa id={oid} />
 
       {(d.eligibility === "Not Eligible" || d.eligibility === "Unknown") && (
         <div className="card"><h2>Closest realistic alternatives</h2><Pathways id={oid} /></div>

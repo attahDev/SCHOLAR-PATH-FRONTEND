@@ -5,7 +5,7 @@ export default function PublicShell({ children }) {
   return (
     <>
       <header className="bar">
-        <Link to="/" className="logo">ScholarPath</Link>
+        <Link to="/" className="logo"><span className="mark">S</span>ScholarPath</Link>
         <Link to="/login" className="btn">Sign in</Link>
       </header>
       <main>{children}</main>

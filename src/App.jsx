@@ -37,6 +37,8 @@ import Footer from "./components/Footer.jsx";
 
 const NAV = [["/", "For you"], ["/search", "Programs & scholarships"], ["/saved", "Saved"], ["/applications", "Applications"], ["/gpa", "GPA calculator"], ["/profile", "Profile"], ["/notifications", "Alerts"]];
 
+const TABS = [["/", "🎯", "For you"], ["/search", "🔎", "Search"], ["/saved", "🔖", "Saved"], ["/applications", "📝", "Apply"], ["/profile", "👤", "Profile"]];
+
 function Shell({ children }) {
   const { me, signOut } = useAuth();
   const feat = useFeatures();
@@ -46,7 +48,7 @@ function Shell({ children }) {
   return (
     <>
       <header className="bar">
-        <Link to="/" className="logo">ScholarPath</Link>
+        <Link to="/" className="logo"><span className="mark">S</span>ScholarPath</Link>
         <button className="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
         <nav className={open ? "open" : ""} onClick={() => setOpen(false)}>{NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>{label}</NavLink>)}
           {me?.role === "admin" && <NavLink to="/admin">Admin</NavLink>}</nav>
@@ -55,6 +57,7 @@ function Shell({ children }) {
       </header>
       <main>{children}</main>
       <Footer />
+      <nav className="tabbar">{TABS.map(([to, ic, label]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : "")}><span>{ic}</span>{label}</NavLink>)}</nav>
     </>
   );
 }
