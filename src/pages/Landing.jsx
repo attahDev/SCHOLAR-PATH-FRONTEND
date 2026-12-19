@@ -1,8 +1,11 @@
+// Public landing page: animated product demo, how it works, and the early-access form.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { post } from "../api.js";
 import { useFeatures } from "../features.jsx";
 import { ErrorBox } from "../components/ui.jsx";
+import { CheckCard, CostBar, RouteDiagram, Reveal } from "./landing-parts.jsx";
+import "../landing.css";
 
 const COUNTRIES = [["NG", "Nigeria"], ["GH", "Ghana"], ["KE", "Kenya"], ["UG", "Uganda"], ["TZ", "Tanzania"], ["ZA", "South Africa"], ["CM", "Cameroon"], ["ET", "Ethiopia"], ["RW", "Rwanda"], ["SN", "Senegal"], ["EG", "Egypt"], ["IN", "India"], ["PK", "Pakistan"], ["BD", "Bangladesh"], ["", "Somewhere else"]];
 
@@ -25,28 +28,49 @@ export default function Landing() {
   };
 
   return (
-    <>
-      <section className="hero">
-        <p><span className="badge neutral">Private beta · Free while we test</span></p>
-        <h1>Find the scholarships and programmes that actually fit you.</h1>
-        <p>Tell us about your degree, grades and budget once. ScholarPath checks each opportunity against what you actually have, shows what you're missing, and never leaves you at a dead end.</p>
-        {open && <p><Link className="btn primary" to="/register">Create your free account</Link></p>}
+    <div className="lp">
+      <section className="lp-hero">
+        <div className="lp-copy">
+          <p className="lp-kicker">Private beta, free while we test</p>
+          <h1>
+            <span className="ln"><span style={{ "--l": 0 }}>Find the scholarships</span></span>
+            <span className="ln"><span style={{ "--l": 1 }}>and programmes that</span></span>
+            <span className="ln"><span style={{ "--l": 2 }}><em>actually fit you.<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C60 3 120 12 180 6s90-2 118 2" pathLength="1" /></svg></em></span></span>
+          </h1>
+          <p className="lp-sub">Tell us about your degree, grades and budget once. ScholarPath checks each opportunity against what you actually have, shows what you're missing, and never leaves you at a dead end.</p>
+          {open && <p className="lp-cta"><Link className="btn primary" to="/register">Create your free account</Link><span>No payment, no card</span></p>}
+          {!open && <p className="lp-cta"><a className="btn primary" href="#join">Join the early-access list</a><span>No payment, no card</span></p>}
+        </div>
+        <CheckCard />
       </section>
 
-      <div className="points">
-        <div className="card"><div className="ico">🎯</div><h3>Know where you stand</h3><p className="muted">Eligibility checked requirement by requirement, with anything we haven't verified clearly marked.</p></div>
-        <div className="card"><div className="ico">💶</div><h3>See the real cost</h3><p className="muted">Tuition plus estimated living costs for the country, as a range, set against your own budget.</p></div>
-        <div className="card"><div className="ico">🧭</div><h3>Always a next step</h3><p className="muted">If it's a no, we show what's missing and routes that could work instead.</p></div>
-      </div>
+      <section className="lp-sec lp-cost">
+        <Reveal className="lp-head">
+          <h2>See the real cost, not just the tuition.</h2>
+          <p>Tuition plus estimated living costs for the country, shown as a range and set against your own budget.</p>
+        </Reveal>
+        <CostBar />
+      </section>
 
-      <div className="points">
-        <div className="card"><div className="ico">1</div><h3>Create your account</h3><p className="muted">Takes a minute. No payment, no card.</p></div>
-        <div className="card"><div className="ico">2</div><h3>Add your profile</h3><p className="muted">Your degree, grades, budget and goals, once.</p></div>
-        <div className="card"><div className="ico">3</div><h3>See what fits</h3><p className="muted">Matches, gaps and costs for each opportunity, and tell us what's missing.</p></div>
-      </div>
+      <section className="lp-sec lp-next">
+        <Reveal className="lp-head wide">
+          <h2>When it's a no, you still get a next step.</h2>
+          <p>We show what's missing and the routes that could work instead, so no result is a dead end.</p>
+        </Reveal>
+        <RouteDiagram />
+      </section>
+
+      <section className="lp-sec lp-how" id="how">
+        <Reveal as="h2" className="lp-how-title">Three steps, about ten minutes.</Reveal>
+        <ol className="lp-steps">
+          {[["Create your account", "Takes a minute. No payment, no card."], ["Add your profile", "Your degree, grades, budget and goals, once."], ["See what fits", "Matches, gaps and costs for each opportunity, and what's still missing."]].map(([t, d], i) => (
+            <Reveal as="li" key={t} delay={i * 90}><b>{t}</b><span>{d}</span></Reveal>
+          ))}
+        </ol>
+      </section>
 
       {!open && (
-        <div className="card" style={{ maxWidth: 520 }}>
+        <div className="card lp-join" id="join">
           {done ? (
             <>
               <h2>You're on the list</h2>
@@ -72,6 +96,6 @@ export default function Landing() {
         </div>
       )}
       <p className="muted">{feat.inviteOnly ? <>Have an invite? <Link to="/register">Create your account</Link>. </> : null}Already in? <Link to="/login">Sign in</Link>.</p>
-    </>
+    </div>
   );
 }
