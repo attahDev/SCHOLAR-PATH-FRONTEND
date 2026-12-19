@@ -4,7 +4,7 @@ html.lp-page{overflow-x:clip}
 .lp ::selection{background:var(--hl);color:#1f1c16}
 .lp a:focus-visible,.lp button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 
-.lp-hero{display:grid;gap:44px;padding:36px 0 76px;align-items:center}
+.lp-hero{display:grid;gap:36px;padding:28px 0 56px;align-items:center}
 .lp-kicker{margin:0 0 18px;font-size:13px;font-weight:600;color:var(--br);letter-spacing:.02em}
 .lp-hero h1{font-size:clamp(2.3rem,9.4vw,3.5rem);line-height:1.04;font-weight:800}
 .lp-hero .ln{display:block;overflow:hidden;padding:0 .1em .1em 0}
@@ -54,7 +54,7 @@ html.lp-page{overflow-x:clip}
 .chk-replay{position:absolute;right:14px;bottom:-40px;border:0;background:none;padding:6px 2px;font-size:13px;color:var(--mu);text-decoration:underline;cursor:pointer}
 .chk-replay:disabled{opacity:.4;cursor:default}
 
-.lp-band{margin-inline:calc(50% - 50vw);background:var(--band);color:#fff;padding:76px 0 0;overflow:hidden}
+.lp-band{margin-inline:calc(50% - 50vw);background:var(--band);color:#fff;padding:56px 0 0;overflow:hidden}
 .lp-band-in{max-width:1020px;margin:0 auto;padding:0 18px}
 .lp-head h2{font-size:clamp(1.8rem,5.4vw,3.2rem);line-height:1.06;font-weight:800;max-width:15em}
 .lp-head p{margin:16px 0 0;max-width:34em;font-size:17px;line-height:1.55;color:var(--mu)}
@@ -84,8 +84,8 @@ html.lp-page{overflow-x:clip}
 .mq-row i{font:italic 700 clamp(1.9rem,5vw,3.3rem)/1.25 Fraunces,Georgia,serif;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.6);padding-right:.55em}
 .mq-row i::after{content:"•";color:var(--hl);-webkit-text-stroke:0;padding-left:.55em}
 
-.lp-scene{padding:30px 0 20px}
-.lp-step{display:grid;gap:22px;padding:34px 0}
+.lp-scene{padding:24px 0 8px}
+.lp-step{display:grid;gap:18px;padding:24px 0}
 .lp-text h2{font-size:clamp(1.7rem,4.6vw,2.7rem);line-height:1.08;font-weight:800;max-width:11em}
 .lp-text p{margin:14px 0 0;max-width:28em;color:var(--mu);font-size:17px;line-height:1.55}
 .vis{background:var(--pn);border:1.5px solid var(--ink);border-radius:6px;padding:20px 22px 24px;box-shadow:8px 8px 0 var(--c)}
@@ -122,14 +122,14 @@ html.lp-page{overflow-x:clip}
 .sure .unv .tag{color:var(--wa);background:var(--wb);border-style:dashed}
 .sure .est .tag{color:var(--br)}
 
-.lp-how{border-top:1.5px solid var(--ink);padding:46px 0 64px;display:grid;gap:26px}
+.lp-how{border-top:1.5px solid var(--ink);padding:36px 0 48px;display:grid;gap:26px}
 .lp-how h2{font-size:clamp(1.8rem,5vw,3rem);line-height:1.06;font-weight:800}
 .lp-steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .lp-steps li{counter-increment:s;display:grid;grid-template-columns:3.4rem 1fr;column-gap:8px;padding:18px 0;border-top:1px solid var(--ln)}
 .lp-steps li::before{content:counter(s);grid-row:span 2;font:800 2.6rem/1 Fraunces,Georgia,serif;color:var(--br)}
 .lp-steps b{font-size:18px}.lp-steps span{color:var(--mu)}
 
-.lp-close{margin-inline:calc(50% - 50vw);background:var(--br);color:#fff;padding:64px 0 70px}
+.lp-close{margin-inline:calc(50% - 50vw);background:var(--br);color:#fff;padding:52px 0 56px}
 .lp-close-in{max-width:1020px;margin:0 auto;padding:0 18px;display:grid;gap:30px;align-items:center}
 .lp-close .lp-cta{margin:0;opacity:1;animation:none}
 .lp-close .lp-cta .btn{background:var(--hl);color:#1f1c16;border-color:var(--hl);font-weight:600}
@@ -140,12 +140,12 @@ html.lp-page{overflow-x:clip}
 [data-r].in{opacity:1;transform:none}
 
 @media(min-width:900px){
-  .lp-hero{grid-template-columns:1.5fr 1fr;gap:52px;padding:56px 0 90px}
+  .lp-hero{grid-template-columns:1.5fr 1fr;gap:52px;padding:44px 0 64px}
   .lp-hero h1{font-size:clamp(2.6rem,4.7vw,3.7rem)}
-  .lp-scene{padding:60px 0 0}
-  .lp-step{grid-template-columns:1fr 1fr;gap:64px;min-height:94vh;align-items:start;padding:0}
-  .lp-text{padding-top:24vh}
-  .lp-vis{position:sticky;top:16vh}
+  .lp-scene{padding:36px 0 0}
+  .lp-step{grid-template-columns:1fr 1fr;gap:64px;min-height:58vh;align-items:start;padding:0}
+  .lp-text{padding-top:12vh}
+  .lp-vis{position:sticky;top:14vh}
   .lp-how{grid-template-columns:.8fr 1.2fr;gap:56px}
   .lp-steps li{padding:22px 0}
   .lp-close-in{grid-template-columns:1fr 1fr;gap:56px}
