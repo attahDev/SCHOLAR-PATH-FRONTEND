@@ -54,6 +54,7 @@ export default function OpportunityDetail() {
           {o.application_url && <> · <a href={o.application_url} target="_blank" rel="noreferrer">Official application page</a></>}
         </p>
         {deadlines.length > 0 && <p><strong>Deadlines:</strong> {deadlines.map((x) => `${titleCase(x.type)}: ${x.rolling ? "rolling" : x.closes_on ? String(x.closes_on).slice(0, 10) : "not published"}`).join(" · ")}</p>}
+        {deadlines.length === 0 && <p><strong>Deadlines:</strong> to be confirmed. Check the school's page before you apply.</p>}
         <div className="row">
           <button className="primary" onClick={() => act(() => post(`/saved/${oid}`), "Saved.")}>Save</button>
           <button onClick={() => act(async () => { await post(`/applications/${oid}`); nav("/applications"); }, "Tracking started.")}>Track application</button>

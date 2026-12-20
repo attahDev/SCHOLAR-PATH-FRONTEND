@@ -21,7 +21,7 @@ export default function AdminListings() {
   return (
     <>
       <h1>All listings</h1>
-      <p className="muted">Activating puts a listing in front of students. The server checks that it has a source and a current deadline. Check the details on the <Link to="/admin/verify">Check details</Link> page first.</p>
+      <p className="muted">Activating puts a listing in front of students. It needs a source link. Check the details on the <Link to="/admin/verify">Check details</Link> page first.</p>
       <div className="row" role="tablist" style={{ marginBottom: 12 }}>
         {TABS.map(([v, l]) => <button key={v} role="tab" aria-selected={status === v} className={status === v ? "primary" : ""} onClick={() => setParams({ status: v })}>{l}</button>)}
       </div>

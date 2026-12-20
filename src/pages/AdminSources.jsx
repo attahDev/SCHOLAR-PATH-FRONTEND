@@ -41,6 +41,25 @@ export default function AdminSources() {
             {d.recentErrors.length > 0 && <div className="muted">Recent page errors:{d.recentErrors.map((e) => <div key={e.url}>{e.url}: {e.last_error}</div>)}</div>}
           </>); })()}
       </div>
+      {status.data?.registers && (
+        <div className="card"><h2>Official registers</h2>
+          <p className="muted">Programme lists from government open data, imported every 30 days with no AI use. Imported programmes show a source link to the official page, and their deadline is marked to be confirmed. {status.data.registers.pending > 0 && <strong>{status.data.registers.pending} waiting to be published.</strong>}</p>
+          {status.data.registers.sources.map((r) => (
+            <div key={r.source} className="item spread">
+              <div>
+                <strong>{r.label}</strong>
+                <div className="muted">
+                  {r.needsKey ? <span style={{ color: "var(--no)" }}>Needs a free API key. Add COLLEGE_SCORECARD_API_KEY on Render (sign up at api.data.gov/signup).</span>
+                    : r.error ? <span style={{ color: "var(--no)" }}>Last attempt failed: {r.error}</span>
+                    : r.completedAt ? <>Last import {new Date(r.completedAt).toLocaleDateString()}: {r.last?.staged ?? 0} new, {r.last?.existing ?? 0} already listed.</>
+                    : r.startedAt ? "Importing now…" : "Not imported yet. It starts within the hour."}
+                </div>
+              </div>
+              <button disabled={r.needsKey} onClick={async () => { setErr(null); setMsg(null); try { await post(`/admin/registers/${r.source}/run`); setMsg(`Started the ${r.label} import. Refresh in a minute.`); } catch (e) { setErr(e); } }}>Import now</button>
+            </div>
+          ))}
+        </div>
+      )}
       <form className="card" onSubmit={add}>
         <h2>Add a school by hand</h2>
         <div className="grid2">
