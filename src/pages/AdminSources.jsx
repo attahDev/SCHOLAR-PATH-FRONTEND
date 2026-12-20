@@ -51,7 +51,7 @@ export default function AdminSources() {
                 <div className="muted">
                   {r.needsKey ? <span style={{ color: "var(--no)" }}>Needs a free API key. Add COLLEGE_SCORECARD_API_KEY on Render (sign up at api.data.gov/signup).</span>
                     : r.error ? <span style={{ color: "var(--no)" }}>Last attempt failed: {r.error}</span>
-                    : r.completedAt ? <>Last import {new Date(r.completedAt).toLocaleDateString()}: {r.last?.staged ?? 0} new, {r.last?.existing ?? 0} already listed.</>
+                    : r.completedAt ? <>Last import {new Date(r.completedAt).toLocaleDateString()}: {r.last?.staged ?? 0} new, {r.last?.existing ?? 0} already listed, {r.last?.updated ?? 0} updated, {r.last?.retired ?? 0} retired.{r.last?.retireNote && <span style={{ color: "var(--no)" }}> {r.last.retireNote}</span>}</>
                     : r.startedAt ? "Importing now…" : "Not imported yet. It starts within the hour."}
                 </div>
               </div>

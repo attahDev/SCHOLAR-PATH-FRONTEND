@@ -34,7 +34,7 @@ export default function OpportunityDetail() {
 
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  const { opportunity: o, deadlines, decision: d } = data;
+  const { opportunity: o, deadlines, decision: d, unconfirmed } = data;
   const oid = Number(id);
   const act = async (fn, ok) => { try { await fn(); setMsg(ok); } catch (e) { setMsg(e.status === 402 ? "Free plan limit reached — see Premium." : e.message); } };
   const failing = d.eligibilityDetail.filter((x) => x.outcome === "unmet");
@@ -55,6 +55,8 @@ export default function OpportunityDetail() {
         </p>
         {deadlines.length > 0 && <p><strong>Deadlines:</strong> {deadlines.map((x) => `${titleCase(x.type)}: ${x.rolling ? "rolling" : x.closes_on ? String(x.closes_on).slice(0, 10) : "not published"}`).join(" · ")}</p>}
         {deadlines.length === 0 && <p><strong>Deadlines:</strong> to be confirmed. Check the school's page before you apply.</p>}
+        {deadlines.length > 0 && unconfirmed?.deadline && <p className="muted">The deadline above is still to be confirmed. Check the school's page before you apply.</p>}
+        {(unconfirmed?.tuition || unconfirmed?.funding) && <p className="muted">The {unconfirmed.tuition ? "tuition fee" : "funding amount"} for this listing is still to be confirmed with the school.</p>}
         <div className="row">
           <button className="primary" onClick={() => act(() => post(`/saved/${oid}`), "Saved.")}>Save</button>
           <button onClick={() => act(async () => { await post(`/applications/${oid}`); nav("/applications"); }, "Tracking started.")}>Track application</button>
