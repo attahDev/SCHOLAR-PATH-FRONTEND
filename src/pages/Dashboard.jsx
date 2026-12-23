@@ -1,16 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useGet } from "../hooks.js";
-import { post } from "../api.js";
+import Wish from "../components/Wish.jsx";
 import { useAuth } from "../auth.jsx";
 import { Loading, ErrorBox, EligibilityBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 
-function Card({ r, onSaved }) {
-  const [msg, setMsg] = useState(null);
-  const save = async () => {
-    try { await post(`/saved/${r.opportunity_id}`); setMsg("Saved"); onSaved?.(); }
-    catch (e) { setMsg(e.status === 402 ? "Free plan save limit reached — see Premium." : e.message); }
-  };
+function Card({ r }) {
   return (
     <div className="card opp">
       <div className="spread">
@@ -24,14 +19,15 @@ function Card({ r, onSaved }) {
         <div><strong>Why you're seeing this</strong><Evidence items={(r.evidence || []).slice(0, 4)} polarity={["positive", "warning", "negative"]} /></div>
         <div><FitBars fit={r.fit} /><p className="muted">{r.cost_basis === "tuition_only" ? "Tuition per year after verified funding (living costs not included)" : r.cost_basis === "estimated" ? "Estimated yearly cost with living costs, after verified funding" : "Estimated yearly cost after verified funding"}: <strong>{eurRange(r.net_cost_min_eur, r.net_cost_eur)}</strong></p></div>
       </div>
-      <div className="row"><Link className="btn" to={`/opportunity/${r.opportunity_id}`}>Details</Link><button onClick={save}>Save</button>{msg && <span className="muted">{msg}</span>}</div>
+      <div className="row"><Link className="btn" to={`/opportunity/${r.opportunity_id}`}>Details</Link><Wish id={r.opportunity_id} saved={r.saved} /></div>
     </div>
   );
 }
 
 export default function Dashboard() {
   const { me } = useAuth();
-  const { data, error, loading, reload } = useGet("/dashboard?limit=30");
+  const [size, setSize] = useState(30);
+  const { data, error, loading, reload } = useGet(`/dashboard?limit=${size}`);
   const updating = data?.updating;
   useEffect(() => {
     if (!updating) return;
@@ -51,7 +47,8 @@ export default function Dashboard() {
       {data && data.results.length === 0 && (me?.onboardingComplete
         ? <div className="card">No matches yet. Your profile is complete, and we are still collecting programmes and scholarships for your countries and fields. New ones are added every few days. You can widen your countries or fields in your <Link to="/profile">profile</Link>, or browse <Link to="/search">all programmes and scholarships</Link>.</div>
         : <div className="card">No matches yet. Finish your profile — education, GPA, target field, countries and budget — and we'll start matching. <Link to="/onboarding">Complete profile</Link></div>)}
-      {data?.results.map((r) => <Card key={r.opportunity_id} r={r} onSaved={reload} />)}
+      {data?.results.map((r) => <Card key={r.opportunity_id} r={r} />)}
+      {data && !data.limited && data.results.length === size && size < 100 && <button onClick={() => setSize(Math.min(size + 35, 100))}>Show more</button>}
     </>
   );
 }

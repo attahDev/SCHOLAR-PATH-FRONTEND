@@ -35,9 +35,9 @@ import AdminReports from "./pages/AdminReports.jsx";
 import PublicShell from "./components/PublicShell.jsx";
 import Footer from "./components/Footer.jsx";
 
-const NAV = [["/", "For you"], ["/search", "Programs & scholarships"], ["/saved", "Saved"], ["/applications", "Applications"], ["/gpa", "GPA calculator"], ["/profile", "Profile"], ["/notifications", "Alerts"]];
+const NAV = [["/", "For you"], ["/search", "Programs & scholarships"], ["/saved", "Wishlist"], ["/applications", "Applications"], ["/gpa", "GPA calculator"], ["/profile", "Profile"], ["/notifications", "Alerts"]];
 
-const TABS = [["/", "🎯", "For you"], ["/search", "🔎", "Search"], ["/saved", "🔖", "Saved"], ["/applications", "📝", "Apply"], ["/profile", "👤", "Profile"]];
+const TABS = [["/", "🎯", "For you"], ["/search", "🔎", "Search"], ["/saved", "♥", "Wishlist"], ["/applications", "📝", "Apply"], ["/profile", "👤", "Profile"]];
 
 function Shell({ children }) {
   const { me, signOut } = useAuth();

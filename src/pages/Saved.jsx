@@ -9,10 +9,10 @@ export default function Saved() {
   const [cmp, setCmp] = useState(getCompare());
   return (
     <>
-      <h1>Saved</h1>
+      <h1>Wishlist</h1>
       <ErrorBox error={error} />
       {loading && <Loading />}
-      {data?.saved.length === 0 && <div className="card">Nothing saved yet. Save opportunities from <Link to="/">For you</Link> or <Link to="/search">search</Link>.</div>}
+      {data?.saved.length === 0 && <div className="card">Your wishlist is empty. Add programmes from <Link to="/">For you</Link> or <Link to="/search">search</Link>.</div>}
       {cmp.length >= 2 && <p><Link className="btn primary" to={`/compare?ids=${cmp.join(",")}`}>Compare {cmp.length} selected</Link></p>}
       {data?.saved.map((s) => {
         const id = s.id;

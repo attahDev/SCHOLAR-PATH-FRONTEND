@@ -4,6 +4,7 @@ import { useGet, toggleCompare, getCompare } from "../hooks.js";
 import { post } from "../api.js";
 import Advisor from "../components/Advisor.jsx";
 import Visa from "../components/Visa.jsx";
+import Wish from "../components/Wish.jsx";
 import { useFeatures } from "../features.jsx";
 import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 
@@ -58,7 +59,7 @@ export default function OpportunityDetail() {
         {deadlines.length > 0 && unconfirmed?.deadline && <p className="muted">The deadline above is still to be confirmed. Check the school's page before you apply.</p>}
         {(unconfirmed?.tuition || unconfirmed?.funding) && <p className="muted">The {unconfirmed.tuition ? "tuition fee" : "funding amount"} for this listing is still to be confirmed with the school.</p>}
         <div className="row">
-          <button className="primary" onClick={() => act(() => post(`/saved/${oid}`), "Saved.")}>Save</button>
+          <Wish id={oid} saved={data.saved} primary />
           <button onClick={() => act(async () => { await post(`/applications/${oid}`); nav("/applications"); }, "Tracking started.")}>Track application</button>
           <button onClick={() => setCmp(toggleCompare(oid))}>{cmp.includes(oid) ? "Remove from compare" : "Add to compare"}</button>
           {cmp.length >= 2 && <Link className="btn" to={`/compare?ids=${cmp.join(",")}`}>Compare ({cmp.length})</Link>}
