@@ -56,6 +56,7 @@ export default function AdminReview() {
       <h1>Needs review</h1>
       <p className="muted">New listings wait here before students can see them. Open the source page, check the details match, then publish as a draft. Drafts go live from <Link to="/admin/listings">All listings</Link>.</p>
       <ErrorBox error={err || staging.error} />
+      {staging.data?.waitingImports > 0 && <div className="banner">{staging.data.waitingImports} imported programmes from official registers are being published automatically. You don't need to approve them. Only imports with problems appear below.</div>}
       {msg && <div className="banner">{msg}</div>}
       <div className="card">
         {staging.loading && !staging.data ? <Loading /> : list.length === 0
