@@ -17,7 +17,7 @@ export default function Search() {
     setList((s) => ({ ...s, rows: from ? s.rows : [], error: null, loading: true }));
     try {
       const d = await get(`/opportunities?${qs}&limit=50&offset=${from}`);
-      if (run === last.current) setList((s) => ({ rows: from ? [...s.rows, ...d.results] : d.results, total: d.total, error: null, loading: false }));
+      if (run === last.current) setList((s) => ({ rows: from ? [...s.rows, ...d.results] : d.results, total: d.total ?? (from + d.results.length), error: null, loading: false }));
     } catch (e) {
       if (run === last.current) setList((s) => ({ ...s, error: e, loading: false }));
     }
