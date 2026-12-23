@@ -153,3 +153,11 @@ button[role=tab]{border-radius:99px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px;margin:6px 0 10px}
 .fact{display:flex;flex-direction:column;gap:2px}
 .fact .muted{font-size:12px}
+
+.tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;line-height:1;padding:3px 7px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);color:var(--mu);white-space:nowrap}
+.tag.gap{background:var(--wb);border-color:var(--wa);color:var(--ink)}
+.tag.source{border-style:dashed}
+table.cov td{text-align:center;padding:6px 8px}table.cov td:first-child{text-align:left}table.cov th{font-size:12px}
+.barrow{display:grid;grid-template-columns:140px 1fr 110px;gap:10px;align-items:center;margin:6px 0}
+.bar{height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.bar span{display:block;height:100%;background:var(--br)}

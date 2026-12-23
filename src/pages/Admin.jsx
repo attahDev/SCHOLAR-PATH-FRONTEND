@@ -10,7 +10,17 @@ function crawlerHealth(d) {
   if (!lr) return { tone: "warn", text: "No crawler round has run yet. If this stays so for more than an hour, background jobs are off on the server (RUN_JOBS must be true)." };
   if (lr.error) return { tone: "no", text: `The last crawler round failed: ${lr.error}` };
   const hours = (Date.now() - new Date(lr.at).getTime()) / 36e5;
-  if (hours > 6) return { tone: "warn", text: `The crawler has not run for ${Math.round(hours)} hours. It normally runs every hour.` };
+  const startedAfter = d.roundStartedAt && new Date(d.roundStartedAt) > new Date(lr.at);
+  if (startedAfter) {
+    const mins = (Date.now() - new Date(d.roundStartedAt).getTime()) / 6e4;
+    if (mins < 120) return { tone: "ok", text: `A round is running now (started ${Math.max(1, Math.round(mins))} minutes ago).` };
+    return { tone: "warn", text: `A round started ${Math.round(mins / 60)} hours ago and has not finished. Check the logs on Render for errors.` };
+  }
+  if (hours > 6) {
+    const up = d.serverUpSince ? (Date.now() - new Date(d.serverUpSince).getTime()) / 36e5 : null;
+    const sleepy = up != null && up < 3 ? ` The server itself only started ${Math.max(1, Math.round(up * 60))} minutes ago. If that keeps happening, your hosting is putting the server to sleep, and the crawler cannot run while it sleeps. Check the plan on Render.` : "";
+    return { tone: "warn", text: `The crawler has not finished a round for ${Math.round(hours)} hours. It normally runs every hour.${sleepy}` };
+  }
   return { tone: "ok", text: `Running normally. Last round ${new Date(lr.at).toLocaleString()}.` };
 }
 

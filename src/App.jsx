@@ -32,6 +32,10 @@ import AdminAdd from "./pages/AdminAdd.jsx";
 import AdminReview from "./pages/AdminReview.jsx";
 import AdminListings from "./pages/AdminListings.jsx";
 import AdminReports from "./pages/AdminReports.jsx";
+import AdminData from "./pages/AdminData.jsx";
+import AdminSchools from "./pages/AdminSchools.jsx";
+import AdminSchool from "./pages/AdminSchool.jsx";
+import AdminListing from "./pages/AdminListing.jsx";
 import PublicShell from "./components/PublicShell.jsx";
 import Footer from "./components/Footer.jsx";
 
@@ -102,6 +106,10 @@ export default function App() {
           <Route path="add" element={<AdminAdd />} />
           <Route path="review" element={<AdminReview />} />
           <Route path="listings" element={<AdminListings />} />
+          <Route path="listings/:id" element={<AdminListing />} />
+          <Route path="data" element={<AdminData />} />
+          <Route path="schools" element={<AdminSchools />} />
+          <Route path="schools/:id" element={<AdminSchool />} />
           <Route path="reports" element={<AdminReports />} />
           <Route path="verify" element={<Verify />} />
           <Route path="waitlist" element={<WaitlistAdmin />} />

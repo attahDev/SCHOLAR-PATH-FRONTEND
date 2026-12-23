@@ -4,6 +4,7 @@ import { useGet } from "../hooks.js";
 const GROUPS = [
   { title: "Home", items: [["/admin", "Overview", true]] },
   { title: "Listings", items: [["/admin/add", "Add a listing"], ["/admin/review", "Needs review", false, "review"], ["/admin/listings", "All listings"], ["/admin/verify", "Check details"]] },
+  { title: "Data", items: [["/admin/data", "Data overview"], ["/admin/schools", "Schools"]] },
   { title: "Schools", items: [["/admin/sources", "Schools and crawler"]] },
   { title: "People", items: [["/admin/reports", "Problem reports", false, "reports"], ["/admin/feedback", "Feedback"], ["/admin/waitlist", "Waitlist"], ["/admin/users", "Users and admins"]] },
 ];
