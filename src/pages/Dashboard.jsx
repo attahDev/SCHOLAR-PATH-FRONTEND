@@ -48,7 +48,7 @@ export default function Dashboard() {
         ? <div className="card">No matches yet. Your profile is complete, and we are still collecting programmes and scholarships for your countries and fields. New ones are added every few days. You can widen your countries or fields in your <Link to="/profile">profile</Link>, or browse <Link to="/search">all programmes and scholarships</Link>.</div>
         : <div className="card">No matches yet. Finish your profile — education, GPA, target field, countries and budget — and we'll start matching. <Link to="/onboarding">Complete profile</Link></div>)}
       {data?.results.map((r) => <Card key={r.opportunity_id} r={r} />)}
-      {data && data.results.length === size && size < 1000 && <button onClick={() => setSize(Math.min(size + 100, 1000))}>Show more</button>}
+      {data && data.results.length === size && <button onClick={() => setSize(size + 100)}>Show more</button>}
     </>
   );
 }
