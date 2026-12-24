@@ -73,7 +73,7 @@ export default function AdminSources() {
       </div>
       {status.data?.registers && (
         <div className="card"><h2>Official registers</h2>
-          <p className="muted">Programme lists from government open data, imported every 30 days with no AI use. Imported programmes show a source link to the official page, and their deadline is marked to be confirmed. {status.data.registers.pending > 0 && <strong>{status.data.registers.pending} waiting to be published.</strong>}</p>
+          <p className="muted">Programme lists from government open data, imported every 30 days with no AI use. Imported programmes show a source link to the official page, and their deadline is marked to be confirmed. Only 50 are published a day, so the crawler comes first. {status.data.registers.pending > 0 && <strong>{status.data.registers.pending} waiting to be published.</strong>}</p>
           {status.data.registers.sources.map((r) => (
             <div key={r.source} className="item spread">
               <div>
