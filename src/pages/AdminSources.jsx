@@ -7,6 +7,42 @@ import { Loading, ErrorBox } from "../components/ui.jsx";
 
 const FILTER = "master|program|course|degree|scholar|study|admission";
 
+const FROM = { cricos: "Australia register", scorecard: "US College Scorecard", crawler: "Crawler", manual: "Added by hand" };
+
+function Supply() {
+  const { data, error, loading, reload } = useGet("/admin/supply");
+  const [from, setFrom] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const toggle = async (r) => {
+    setBusy(true); setErr(null);
+    try { await post("/admin/supply", { source: r.source, iso: r.iso, paused: !r.paused }); await reload(); }
+    catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  const rows = (data?.rows ?? []).filter((r) => !from || r.source === from);
+  return (
+    <div className="card scroll"><h2>Listings by country</h2>
+      <p className="muted">Pause a country to stop publishing more of its waiting listings, and to stop the crawler reading new programme pages there. What is already live stays live.</p>
+      <ErrorBox error={error || err} />
+      <label>Source</label>
+      <select value={from} onChange={(e) => setFrom(e.target.value)}>
+        <option value="">All sources</option>
+        {Object.entries(FROM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      </select>
+      {loading && !data ? <Loading /> : (
+        <table>
+          <thead><tr><th>Country</th><th>Source</th><th>Live</th><th>Waiting</th><th>Unread pages</th><th></th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={`${r.source}:${r.iso}`}>
+              <td>{r.country || r.iso || "Unknown"}</td><td>{FROM[r.source]}</td><td>{r.live}</td><td>{r.waiting}</td><td>{r.unread}</td>
+              <td>{r.source !== "manual" && r.iso && <button disabled={busy} onClick={() => toggle(r)}>{r.paused ? "Resume" : "Pause"}</button>}</td>
+            </tr>))}</tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 export default function AdminSources() {
   const { data, error, loading, reload } = useGet("/admin/coverage");
   const status = useGet("/admin/crawler");
@@ -63,6 +99,7 @@ export default function AdminSources() {
           ))}
         </div>
       )}
+      <Supply />
       <form className="card" onSubmit={add}>
         <h2>Add a school by hand</h2>
         <div className="grid2">
