@@ -45,7 +45,7 @@ export default function Dashboard() {
       {updating && <div className="banner">Updating your matches with your latest details…</div>}
       {data?.limited && data.results.length >= data.weeklyLimit && <UpgradeNote>Free plans show your top {data.weeklyLimit} recommendations each week. Premium shows all of them.</UpgradeNote>}
       {data && data.results.length === 0 && (me?.onboardingComplete
-        ? <div className="card">No matches yet. Your profile is complete, and we are still collecting programmes and scholarships for your countries and fields. New ones are added every few days. You can widen your countries or fields in your <Link to="/profile">profile</Link>, or browse <Link to="/search">all programmes and scholarships</Link>.</div>
+        ? <div className="card">No matches yet. Your profile is complete, and we have nothing in your field of study for your countries yet. New programmes and scholarships are added every few days. You can check your education and countries in your <Link to="/profile">profile</Link>, or browse <Link to="/search">all programmes and scholarships</Link>.</div>
         : <div className="card">No matches yet. Finish your profile — education, GPA, target field, countries and budget — and we'll start matching. <Link to="/onboarding">Complete profile</Link></div>)}
       {data?.results.map((r) => <Card key={r.opportunity_id} r={r} />)}
       {data && data.results.length === size && <button onClick={() => setSize(size + 100)}>Show more</button>}
