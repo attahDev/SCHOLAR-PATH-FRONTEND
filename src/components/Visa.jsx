@@ -1,3 +1,4 @@
+import Combo from "./Combo.jsx";
 import { useState } from "react";
 import { useGet, useReference } from "../hooks.js";
 import { Loading, titleCase } from "./ui.jsx";
@@ -18,7 +19,7 @@ export default function Visa({ id }) {
       <div className="spread"><h2>Visa and entry to {data.country.name}</h2><span className="chip gold">Guidance only</span></div>
       <div className="grid2">
         <div><label>Your age</label><input type="number" min="15" max="80" value={w.age} onChange={(e) => setW({ ...w, age: e.target.value })} placeholder="Some amounts depend on age" /></div>
-        <div><label>Your nationality</label><select value={w.nationality} onChange={(e) => setW({ ...w, nationality: e.target.value })}>{ref?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+        <div><label>Your nationality</label><Combo value={w.nationality} options={(ref?.countries ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => v && setW({ ...w, nationality: v })} /></div>
       </div>
       {rules.length === 0 && <p className="muted">We don't have visa rules for {data.country.name} yet. Check the country's official immigration website before you apply.</p>}
       {rules.map((r) => (

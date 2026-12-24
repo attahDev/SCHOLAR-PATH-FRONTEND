@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Combo from "../components/Combo.jsx";
 import { Link } from "react-router-dom";
 import { useReference } from "../hooks.js";
 import { get } from "../api.js";
@@ -34,7 +35,7 @@ export default function Search() {
       <p className="muted" style={{ marginTop: -4 }}>Search every programme and scholarship we have found, and filter by country, type and level.</p>
       <div className="card filters">
         <div><label>Search</label><input value={f.q} onChange={set("q")} placeholder="course, field or university" /></div>
-        <div><label>Country</label><select value={f.country} onChange={set("country")}><option value="">Any</option>{ref?.countries.filter((c) => c.launch_destination).map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+        <div><label>Country</label><Combo value={f.country} blank="Any" options={(ref?.countries.filter((c) => c.launch_destination) ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => set("country")({ target: { value: v } })} /></div>
         <div><label>Type</label><select value={f.type} onChange={set("type")}><option value="">Any</option><option value="program">Programs</option><option value="scholarship">Scholarships</option></select></div>
         <div><label>Level</label><select value={f.level} onChange={set("level")}><option value="">Any</option><option value="bachelor">Bachelor's</option><option value="master">Master's</option><option value="phd">PhD</option></select></div>
       </div>

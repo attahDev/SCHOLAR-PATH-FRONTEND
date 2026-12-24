@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Combo from "../components/Combo.jsx";
 import { Link } from "react-router-dom";
 import { useOutletContext } from "react-router-dom";
 import { useReference } from "../hooks.js";
@@ -33,7 +34,9 @@ export default function AdminAdd() {
   const isProgram = f.type === "program";
 
   const submit = async (e) => {
-    e.preventDefault(); setErr(null); setDone(null); setBusy(true);
+    e.preventDefault(); setErr(null); setDone(null);
+    if (!f.countryIso2) return setErr(new Error("Choose a country first."));
+    setBusy(true);
     try {
       const r = await post("/admin/staging", { extracted: buildRecord(f) });
       setDone(r);
@@ -67,7 +70,7 @@ export default function AdminAdd() {
             <div><label>Title (required)</label><input required minLength={3} value={f.title} onChange={set("title")} placeholder={isProgram ? "MSc Computer Science" : "Chevening Scholarship"} /></div>
             <div><label>Degree level (required)</label><select value={f.degreeLevel} onChange={set("degreeLevel")}>{LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
             <div><label>Field of study (required)</label><select required value={f.fieldSlug} onChange={set("fieldSlug")}><option value="">Choose a field</option>{ref?.fields.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}</select></div>
-            <div><label>Country (required)</label><select required value={f.countryIso2} onChange={set("countryIso2")}><option value="">Choose a country</option>{ref?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+            <div><label>Country (required)</label><Combo value={f.countryIso2} blank="Type a country" options={(ref?.countries ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, countryIso2: v }))} /></div>
           </div>
         </div>
 

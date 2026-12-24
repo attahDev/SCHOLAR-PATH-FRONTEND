@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Combo from "../components/Combo.jsx";
 import { Link } from "react-router-dom";
 import { useGet } from "../hooks.js";
 import { post } from "../api.js";
@@ -16,6 +17,7 @@ export default function AdminSources() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const add = async (e) => {
     e.preventDefault(); setErr(null); setMsg(null);
+    if (!f.country) return setErr(new Error("Choose a country first."));
     try {
       const origin = new URL(/^https?:\/\//i.test(f.site) ? f.site : `https://${f.site}`).origin;
       const base = { school: f.school.trim(), countryIso2: f.country, sourceType: "university" };
@@ -64,7 +66,7 @@ export default function AdminSources() {
       <form className="card" onSubmit={add}>
         <h2>Add a school by hand</h2>
         <div className="grid2">
-          <div><label>Country</label><select required value={f.country} onChange={set("country")}><option value="">Choose</option>{data?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select></div>
+          <div><label>Country</label><Combo value={f.country} blank="Type a country" options={(data?.countries ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => setF((s) => ({ ...s, country: v }))} /></div>
           <div><label>School name</label><input required value={f.school} onChange={set("school")} /></div>
           <div><label>School website</label><input required placeholder="https://www.example.edu" value={f.site} onChange={set("site")} /></div>
         </div>

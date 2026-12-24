@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Combo from "../components/Combo.jsx";
 import { Link, useSearchParams } from "react-router-dom";
 import { useGet, useReference } from "../hooks.js";
 import { Loading, ErrorBox } from "../components/ui.jsx";
@@ -30,7 +31,7 @@ export default function AdminSchools() {
       <div className="card">
         <form className="row" onSubmit={(e) => { e.preventDefault(); set({ q: text.trim() }); }}>
           <input style={{ flex: 1, minWidth: 200 }} placeholder="Search by school or city" value={text} onChange={(e) => setText(e.target.value)} />
-          <select value={country} onChange={(e) => set({ country: e.target.value })} aria-label="Country"><option value="">All countries</option>{ref?.countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}</select>
+          <Combo value={country} blank="All countries" options={(ref?.countries ?? []).map((c) => ({ value: c.iso2, label: c.name }))} onChange={(v) => set({ country: v })} />
           <select value={programmes} onChange={(e) => set({ programmes: e.target.value })} aria-label="Programmes"><option value="">All schools</option><option value="with">With live programmes</option><option value="none">With no live programmes</option></select>
           <button className="primary">Search</button>
           {(q || country || programmes) && <button type="button" onClick={() => set({ q: "", country: "", programmes: "" })}>Clear</button>}
