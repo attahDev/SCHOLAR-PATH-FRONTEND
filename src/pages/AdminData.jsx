@@ -47,7 +47,7 @@ export default function AdminData() {
           <h2>What we know about the schools</h2>
           <p className="muted">Out of {s.n.toLocaleString()} schools.</p>
           {facts.map(([l, n]) => (
-            <div key={l} className="barrow"><span>{l}</span><span className="bar"><span style={{ width: `${s.n ? (n / s.n) * 100 : 0}%` }} /></span><span className="muted">{n.toLocaleString()} ({s.n ? Math.round((n / s.n) * 100) : 0}%)</span></div>
+            <div key={l} className="barrow"><span>{l}</span><span className="meter"><span style={{ width: `${s.n ? (n / s.n) * 100 : 0}%` }} /></span><span className="muted">{n.toLocaleString()} ({s.n ? Math.round((n / s.n) * 100) : 0}%)</span></div>
           ))}
           <p className="muted">Not collected at all yet: ranking, size, share of international students, admission rate, school-wide English and grade rules.</p>
         </div>
