@@ -28,7 +28,7 @@ export default function AdminData() {
   const { data: d, error, loading } = useGet("/admin/data/overview");
   if (loading && !d) return <Loading />;
   const s = d?.schools;
-  const facts = s && [["Website", s.website], ["City", s.city], ["Admissions page", s.admissions_url], ["State or region", s.state], ["Public or private", s.ownership], ["Size or tier", s.tier]];
+  const facts = s && [["Website", s.website], ["City", s.city], ["Admissions page", s.admissions_url], ["State or region", s.state], ["Public or private", s.ownership], ["Size or tier", s.tier], ["Admissions policy read", s.with_policy]];
   return (
     <>
       <h1>Data overview</h1>
@@ -39,6 +39,7 @@ export default function AdminData() {
           <Link className="tile" to="/admin/listings?status=active"><span className="tile-n">{d.total.n.toLocaleString()}</span><span className="tile-l">Live listings</span></Link>
           <Link className="tile" to="/admin/schools?programmes=with"><span className="tile-n">{s.with_live.toLocaleString()}</span><span className="tile-l">Schools with a live programme</span><span className="muted">of {s.n.toLocaleString()} schools</span></Link>
           <Link className="tile" to="/admin/listings?status=draft"><span className="tile-n">{d.drafts.toLocaleString()}</span><span className="tile-l">Drafts</span></Link>
+          <Link className="tile" to="/admin/schools?programmes=with"><span className="tile-n">{d.total.from_policy.toLocaleString()}</span><span className="tile-l">Live listings with school-wide rules</span><span className="muted">{s.with_policy.toLocaleString()} schools have been read</span></Link>
           <Link className="tile" to="/admin/listings?status=active&gap=requirements"><span className="tile-n">{(d.total.n - d.total.requirements).toLocaleString()}</span><span className="tile-l">Live without requirements</span><span className="muted">Students see "eligibility unknown"</span></Link>
         </div>
         <Table title="By where the listing came from" rows={d.bySource} param="source" />
@@ -49,7 +50,7 @@ export default function AdminData() {
           {facts.map(([l, n]) => (
             <div key={l} className="barrow"><span>{l}</span><span className="bar"><span style={{ width: `${s.n ? (n / s.n) * 100 : 0}%` }} /></span><span className="muted">{n.toLocaleString()} ({s.n ? Math.round((n / s.n) * 100) : 0}%)</span></div>
           ))}
-          <p className="muted">Not collected at all yet: ranking, size, share of international students, admission rate, school-wide English and grade rules.</p>
+          <p className="muted">Not collected at all yet: ranking, size, share of international students and admission rate.</p>
         </div>
         <div className="card">
           <h2>Pages the crawler watches</h2>

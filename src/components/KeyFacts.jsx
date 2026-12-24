@@ -12,6 +12,7 @@ export default function KeyFacts({ data }) {
   const { opportunity: o, program: p, scholarship: s, university: u, requirements = [], deadlines = [], unconfirmed = {} } = data;
   const val = (r) => (typeof r.value === "string" ? JSON.parse(r.value) : r.value) ?? {};
   const byKind = (k) => requirements.filter((r) => r.kind === k).map(val);
+  const allInherited = (kinds) => { const rs = requirements.filter((r) => kinds.includes(r.kind)); return rs.length > 0 && rs.every((r) => r.inherited); };
 
   const english = [
     ...byKind("ielts_min").map((v) => `IELTS ${v.overall}`),
@@ -41,15 +42,16 @@ export default function KeyFacts({ data }) {
   }
   add("Location", place);
   add("Starts", starts.length ? starts.join(", ") : null);
-  add("English", english.length ? english.join(" or ") : null);
-  add("Academic", gpa.join(" · ") || null);
+  const wide = <span className="muted"> (school-wide, to be confirmed)</span>;
+  add("English", english.length ? <>{english.join(" or ")}{allInherited(["ielts_min", "toefl_min", "english_medium_accepted"]) && wide}</> : null);
+  add("Academic", gpa.length ? <>{gpa.join(" · ")}{allInherited(["min_gpa"]) && wide}</> : null);
 
   if (!rows.length && !docs.length && !p?.outline) return null;
   return (
     <div className="card">
       <h2>Key information</h2>
       <div className="facts">{rows.map(([l, v]) => <div key={l} className="fact"><span className="muted">{l}</span><span>{v}</span></div>)}</div>
-      {docs.length > 0 && <><h3>What you will need to apply</h3><ul>{docs.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+      {docs.length > 0 && <><h3>What you will need to apply{allInherited(["required_document", "application_component"]) && wide}</h3><ul>{docs.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
       {p?.outline && <><h3>Programme outline</h3><p style={{ whiteSpace: "pre-line" }}>{p.outline}</p></>}
     </div>
   );

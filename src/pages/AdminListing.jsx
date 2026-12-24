@@ -60,7 +60,7 @@ export default function AdminListing() {
       {o.description && <div className="card"><h2>Description</h2><p style={{ whiteSpace: "pre-line" }}>{o.description}</p></div>}
 
       <div className="card"><h2>Requirements ({requirements.length})</h2>
-        {requirements.length === 0 ? <p className="muted">None recorded. Students see "eligibility unknown" for this listing.</p> : requirements.map((r) => <div key={r.id} className="item">{describe(r)} <span className="muted">({r.strictness === "hard" ? "must have" : "preferred"})</span></div>)}
+        {requirements.length === 0 ? <p className="muted">None recorded. Students see "eligibility unknown" for this listing.</p> : requirements.map((r) => <div key={r.id} className="item">{describe(r)} <span className="muted">({r.strictness === "hard" ? "must have" : "preferred"}{r.inherited_from_school ? ", from the school-wide policy" : ""})</span></div>)}
       </div>
 
       <div className="card"><h2>Deadlines ({deadlines.length})</h2>
