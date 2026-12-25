@@ -7,7 +7,7 @@ import { Loading, ErrorBox } from "../components/ui.jsx";
 
 const FILTER = "master|program|course|degree|scholar|study|admission";
 
-const FROM = { cricos: "Australia register", scorecard: "US College Scorecard", duo: "Netherlands register", mur: "Italy register", polon: "Poland register", monmaster: "France register", uk: "UK register", crawler: "Crawler", manual: "Added by hand" };
+const FROM = { cricos: "Australia register", scorecard: "US College Scorecard", duo: "Netherlands register", mur: "Italy register", polon: "Poland register", monmaster: "France register", uk: "UK register", susa: "Sweden register", crawler: "Crawler", manual: "Added by hand" };
 
 function Supply() {
   const { data, error, loading } = useGet("/admin/supply");
