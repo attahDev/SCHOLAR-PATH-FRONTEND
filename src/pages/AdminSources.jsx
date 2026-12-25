@@ -7,7 +7,7 @@ import { Loading, ErrorBox } from "../components/ui.jsx";
 
 const FILTER = "master|program|course|degree|scholar|study|admission";
 
-const FROM = { cricos: "Australia register", scorecard: "US College Scorecard", crawler: "Crawler", manual: "Added by hand" };
+const FROM = { cricos: "Australia register", scorecard: "US College Scorecard", duo: "Netherlands register", mur: "Italy register", polon: "Poland register", crawler: "Crawler", manual: "Added by hand" };
 
 function Supply() {
   const { data, error, loading } = useGet("/admin/supply");
@@ -73,7 +73,7 @@ export default function AdminSources() {
       </div>
       {status.data?.registers && (
         <div className="card"><h2>Official registers</h2>
-          <p className="muted">Programme lists from government open data, imported every 30 days with no AI use. Imported programmes show a source link to the official page, and their deadline is marked to be confirmed. Only 50 are published a day, so the crawler comes first. {status.data.registers.pending > 0 && <strong>{status.data.registers.pending} waiting to be published.</strong>}</p>
+          <p className="muted">Programme lists from government open data, imported every 30 days with no AI use. Imported programmes show a source link to the official page, and their deadline is marked to be confirmed. Australia and the US publish 50 a day and the European registers 200 a day. {status.data.registers.pending > 0 && <strong>{status.data.registers.pending} waiting to be published.</strong>}</p>
           {status.data.registers.sources.map((r) => (
             <div key={r.source} className="item spread">
               <div>
