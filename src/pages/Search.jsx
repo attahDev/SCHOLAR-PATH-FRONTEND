@@ -6,6 +6,7 @@ import { get } from "../api.js";
 import Wish from "../components/Wish.jsx";
 import { Loading, ErrorBox, VerifiedBadge, titleCase } from "../components/ui.jsx";
 import SavedSearches from "../components/SavedSearches.jsx";
+import Name from "../components/Name.jsx";
 
 export default function Search() {
   const ref = useReference();
@@ -46,7 +47,7 @@ export default function Search() {
       {rows.map((o) => (
         <div className="card opp spread" key={o.id}>
           <div>
-            <h3><Link to={`/opportunity/${o.id}`}>{o.title}</Link></h3>
+            <h3><Link to={`/opportunity/${o.id}`}><Name title={o.title} english={o.title_en} /></Link></h3>
             {o.university && <div className="muted">{o.university}</div>}
             <div className="tags"><span className="chip">{titleCase(o.type)}</span><span className="chip plain">{titleCase(o.degree_level)}</span><span className="chip plain">📍 {o.country}</span><span className="chip plain">{o.field}</span>{o.sponsored && <span className="chip gold">Sponsored{o.sponsor_label ? `: ${o.sponsor_label}` : ""}</span>}</div>
           </div>

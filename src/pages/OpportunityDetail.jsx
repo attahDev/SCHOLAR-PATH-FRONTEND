@@ -8,6 +8,7 @@ import Wish from "../components/Wish.jsx";
 import { useFeatures } from "../features.jsx";
 import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 import KeyFacts from "../components/KeyFacts.jsx";
+import Name from "../components/Name.jsx";
 
 const KINDS = [["incorrect_info", "Incorrect information"], ["expired", "Expired"], ["broken_link", "Broken link"], ["incorrect_deadline", "Wrong deadline"], ["incorrect_eligibility", "Wrong eligibility"], ["duplicate", "Duplicate"], ["suspicious", "Suspicious / scam"]];
 
@@ -46,7 +47,7 @@ export default function OpportunityDetail() {
       <p><Link to="/search">← Back</Link></p>
       <div className="card">
         <div className="spread">
-          <div><h1>{o.title}</h1><div className="tags"><span className="chip">{titleCase(o.type)}</span><span className="chip plain">{titleCase(o.degree_level)}</span><span className="chip plain">📍 {o.country}</span><span className="chip plain">{o.field}</span></div></div>
+          <div><h1><Name title={o.title} english={o.title_en} /></h1><div className="tags"><span className="chip">{titleCase(o.type)}</span><span className="chip plain">{titleCase(o.degree_level)}</span><span className="chip plain">📍 {o.country}</span><span className="chip plain">{o.field}</span></div></div>
           <div><EligibilityBadge value={d.eligibility} /> <VerifiedBadge status={o.verification_status} /></div>
         </div>
         {o.sponsored && <p><span className="badge warn">Sponsored{o.sponsor_label ? `: ${o.sponsor_label}` : ""}</span> <span className="muted">Sponsorship never affects eligibility or match results.</span></p>}

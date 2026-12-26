@@ -4,13 +4,14 @@ import { useGet } from "../hooks.js";
 import Wish from "../components/Wish.jsx";
 import { useAuth } from "../auth.jsx";
 import { Loading, ErrorBox, EligibilityBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
+import Name from "../components/Name.jsx";
 
 function Card({ r }) {
   return (
     <div className="card opp">
       <div className="spread">
         <div>
-          <h3><Link to={`/opportunity/${r.opportunity_id}`}>{r.title}</Link></h3>
+          <h3><Link to={`/opportunity/${r.opportunity_id}`}><Name title={r.title} english={r.title_en} /></Link></h3>
           <span className="muted">{titleCase(r.type)}</span>
         </div>
         <EligibilityBadge value={r.eligibility} />
