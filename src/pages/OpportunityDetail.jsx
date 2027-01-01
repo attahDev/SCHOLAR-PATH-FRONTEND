@@ -9,6 +9,7 @@ import { useFeatures } from "../features.jsx";
 import { Loading, ErrorBox, EligibilityBadge, VerifiedBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 import KeyFacts from "../components/KeyFacts.jsx";
 import Name from "../components/Name.jsx";
+import Details from "../components/Details.jsx";
 
 const KINDS = [["incorrect_info", "Incorrect information"], ["expired", "Expired"], ["broken_link", "Broken link"], ["incorrect_deadline", "Wrong deadline"], ["incorrect_eligibility", "Wrong eligibility"], ["duplicate", "Duplicate"], ["suspicious", "Suspicious / scam"]];
 
@@ -79,6 +80,8 @@ export default function OpportunityDetail() {
       </div>
 
       <KeyFacts data={data} />
+
+      <Details id={oid} />
 
       {d.excludedReason && <div className="banner err">{{ country: "You asked us to exclude this country, so it is hidden from your recommendations.", field: "You asked us to exclude this field, so it is hidden from your recommendations.", degree_level: "This is a different degree level from the one you are looking for, so it is hidden from your recommendations.", deadline_passed: "Applications for this have closed, so it is hidden from your recommendations." }[d.excludedReason]}</div>}
 
