@@ -5,13 +5,14 @@ import { Loading, ErrorBox, titleCase } from "../components/ui.jsx";
 import Documents from "../components/Documents.jsx";
 import AccountData from "../components/AccountData.jsx";
 import { useFeatures } from "../features.jsx";
+import Sharpen from "../components/Sharpen.jsx";
 
 export default function Profile() {
   const feat = useFeatures();
   const { me } = useAuth();
   const { data, error, loading, reload } = useGet("/profile");
   const comp = useGet("/profile/completeness");
-  if (loading) return <Loading />;
+  if (loading && !data) return <Loading />;
   const p = data?.profile, pr = data?.preferences;
   return (
     <>
@@ -35,6 +36,7 @@ export default function Profile() {
           <p className="muted">Budget: {pr?.max_annual_total_eur ? `up to €${Number(pr.max_annual_total_eur).toLocaleString()}/year` : "not set"} · Funding: {titleCase(pr?.funding_pref || "no_preference")}</p></div>
         <div className="card"><h2>English</h2>
           {data.languageTests.length === 0 ? <p className="muted">No test recorded.</p> : data.languageTests.map((t) => <p key={t.id}>{String(t.type).toUpperCase()} {t.overall}</p>)}</div>
+        <Sharpen pr={pr} onSaved={reload} />
         {feat.uploads && <Documents docs={data.documents} reload={reload} />}
         <AccountData />
       </>)}

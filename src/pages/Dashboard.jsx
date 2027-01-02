@@ -6,6 +6,8 @@ import { useAuth } from "../auth.jsx";
 import { Loading, ErrorBox, EligibilityBadge, FitBars, Evidence, UpgradeNote, eur, eurRange, titleCase } from "../components/ui.jsx";
 import Name from "../components/Name.jsx";
 
+const strong = (r) => r.eligibility !== "Not Eligible" && r.fit?.Academic?.band === "High" && r.fit?.Geographic?.band !== "Low" && r.fit?.Financial?.band !== "Low";
+
 function Card({ r }) {
   return (
     <div className="card opp">
@@ -28,6 +30,7 @@ function Card({ r }) {
 export default function Dashboard() {
   const { me } = useAuth();
   const [size, setSize] = useState(30);
+  const [best, setBest] = useState(false);
   const { data, error, loading, reload } = useGet(`/dashboard?limit=${size}`);
   const updating = data?.updating;
   useEffect(() => {
@@ -48,7 +51,14 @@ export default function Dashboard() {
       {data && data.results.length === 0 && (me?.onboardingComplete
         ? <div className="card">No matches yet. Your profile is complete, and we have nothing in your field of study for your countries yet. New programmes and scholarships are added every few days. You can check your education and countries in your <Link to="/profile">profile</Link>, or browse <Link to="/search">all programmes and scholarships</Link>.</div>
         : <div className="card">No matches yet. Finish your profile — education, GPA, target field, countries and budget — and we'll start matching. <Link to="/onboarding">Complete profile</Link></div>)}
-      {data?.results.map((r) => <Card key={r.opportunity_id} r={r} />)}
+      {data?.results.length > 0 && (
+        <div className="row">
+          <button className={best ? "" : "primary"} aria-pressed={!best} onClick={() => setBest(false)}>All matches</button>
+          <button className={best ? "primary" : ""} aria-pressed={best} onClick={() => setBest(true)}>Best match</button>
+        </div>
+      )}
+      {best && data?.results.length > 0 && !data.results.some(strong) && <div className="card">None of the matches shown is a strong one yet. Add more to your <Link to="/profile">profile</Link>, or see all matches.</div>}
+      {data?.results.filter((r) => !best || strong(r)).map((r) => <Card key={r.opportunity_id} r={r} />)}
       {data && data.results.length === size && <button onClick={() => setSize(size + 100)}>Show more</button>}
     </>
   );
